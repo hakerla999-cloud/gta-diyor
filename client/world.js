@@ -22,7 +22,7 @@ export function terrain(x,z){if(z<-690&&x>MX0&&x<-MX0&&z>MZ0){const u=(x-MX0)/MC
 const SOFT=new Set(['mark','pool','leaf','palm','fir','water','far','asphalt','grass','sand','dirt','walk','sign']);
 /* ---------- мир ---------- */
 export class World{
-  constructor(scene,M,Q){Object.assign(this,{scene,M,Q});heights();this.col=new Map();this.sf=new Map();this.holes=[];this.cells=new Map();this.doors=[];this.gates=[];this.acts=[];this.npcs=[];this.lights=[];this.stops=[];this.parked=[];this.spots=[];this.dyn=[];this.tl=[];this.stamp=0;this.protos();this.backdrop();this.signals()}
+  constructor(scene,M,Q){Object.assign(this,{scene,M,Q});heights();this.col=new Map();this.sf=new Map();this.holes=[];this.cells=new Map();this.doors=[];this.gates=[];this.acts=[];this.npcs=[];this.ways=[];this.lights=[];this.stops=[];this.parked=[];this.spots=[];this.dyn=[];this.tl=[];this.stamp=0;this.protos();this.backdrop();this.signals()}
   /* --- столкновения --- */
   addCol(x,z,w,d,ry=0,y0=0,y1=4,o={}){const c={x,z,hw:w/2,hd:d/2,c:Math.cos(ry),s:Math.sin(ry),ry,y0,y1,on:true,q:0,...o};const r=Math.hypot(w,d)/2;c.k=[];for(let a=Math.floor((x-r)/CS);a<=Math.floor((x+r)/CS);a++)for(let b=Math.floor((z-r)/CS);b<=Math.floor((z+r)/CS);b++){const k=a*8192+b;let l=this.col.get(k);if(!l)this.col.set(k,l=[]);l.push(c);c.k.push(k)}return c}
   delCol(c){for(const k of c.k){const l=this.col.get(k),i=l?.indexOf(c);if(i>=0)l.splice(i,1)}}
@@ -95,7 +95,7 @@ export class World{
     this.scene.add(c.g,c.n);c.n.visible=false;this.farShow(k,false);this.onCell?.(c,true);return c}
   /* всё, что нарисовано на уровне тела, твёрдое: если рядом с предметом человек мог бы пройти насквозь, ставится стена по его размеру */
   solidify(L){const doors=this.doors.map(d=>d.c).filter(c=>c.on);for(const c of doors)c.on=false;const free=(x,z,y)=>this.clear(x,z,.24,y+.46,y+1.72);let n=0;L.sort((a,b)=>b[3]*b[5]-a[3]*a[5]);for(const[x,y,z,w,h,d,ry,k]of L){const y1=y+h;if(SOFT.has(k)||Math.max(w,d)<.1&&h<.5||Math.max(w,d)<.045)continue;const c=Math.cos(ry),s=Math.sin(ry),nx=Math.min(60,Math.max(1,Math.ceil(w/.6))),nz=Math.min(60,Math.max(1,Math.ceil(d/.6)));let need=false;for(let i=0;i<=nx&&!need;i++)for(let j=0;j<=nz&&!need;j++){if(i&&j&&i<nx&&j<nz)continue;const a=(i/nx-.5)*w*.98,b=(j/nz-.5)*d*.98,u=x+a*c+b*s,v=z-a*s+b*c,g=this.ground(u,v,y1-.62,0);if(g<-50||g>y1-.6||g<y-1.5)continue;if(free(u,v,g))need=true}if(need){this.addCol(x,z,Math.max(w,.05),Math.max(d,.05),ry,y,y1,{auto:1});n++}}for(const c of doors)c.on=true;this.autoN=(this.autoN||0)+n}
-  drop(c){this.onCell?.(c,false);for(const G of[c.g,c.n]){G.traverse(m=>{if(m.isInstancedMesh)m.dispose();else if(m.geometry)m.geometry.dispose()});G.removeFromParent()}for(const l of['doors','gates','acts','npcs','lights','parked','dyn'])this[l]=this[l].filter(e=>{if(e.cell!==c)return true;e.free?.();return false});this.cells.delete(c.k);this.farShow(c.k,true)}
+  drop(c){this.onCell?.(c,false);for(const G of[c.g,c.n]){G.traverse(m=>{if(m.isInstancedMesh)m.dispose();else if(m.geometry)m.geometry.dispose()});G.removeFromParent()}for(const l of['doors','gates','acts','npcs','ways','lights','parked','dyn'])this[l]=this[l].filter(e=>{if(e.cell!==c)return true;e.free?.();return false});this.cells.delete(c.k);this.farShow(c.k,true)}
   /* подгружает мир вокруг игрока; возвращает, сколько осталось */
   stream(x,z,n=1){const[i,j]=this.key(x,z),R=DR[this.DQ??this.Q],L=[];for(let a=-R;a<=R;a++)for(let b=-R;b<=R;b++){const d=Math.hypot(a,b);if(d<=R+.3&&!this.cells.has((i+a)+','+(j+b)))L.push([d,i+a,j+b])}L.sort((p,q)=>p[0]-q[0]);for(const q of L.slice(0,n))this.build(q[1],q[2]);for(const c of[...this.cells.values()])if(Math.hypot(c.i-i,c.j-j)>R+1.6)this.drop(c);for(const c of this.cells.values())c.n.visible=Math.abs(x-c.x)<P/2+34&&Math.abs(z-c.z)<P/2+34;return Math.max(0,L.length-n)}
 }
@@ -131,6 +131,8 @@ export class Frame{
   rect(k,a,b,w,d,y,c,o={}){const[x,z]=this.p(a,b);(o.in?this.X.I:this.X.B).rect(k,x,z,w,d,this.y+y,c,this.ry+(o.ry||0))}
   sign(t,a,y,b,w,h,bg,fg,o={}){const[x,z]=this.p(a,b),ry=this.ry+(o.ry||0),c=Math.cos(ry),s=Math.sin(ry),uv=this.X.W.M.signs.uv(t,bg,fg),q=(u,v)=>[x+u*c,this.y+y+v,z-u*s];this.X.B.quad('sign',q(-w/2,0),q(w/2,0),q(w/2,h),q(-w/2,h),'#fff',uv,[s,0,c])}
   act(a,y,b,r,f,o={}){const[x,z]=this.p(a,b);return this.X.act({x,y:this.y+y,z,r,f,...o})}
+  /* дорожка для гуляющих: точки [a,b,y], n — сколько людей */
+  way(pts,n,o={}){const P=pts.map(([a,b,y])=>{const[x,z]=this.p(a,b);return[x,z,this.y+(y??o.y??0)]}),xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x=(Math.min(...xs)+Math.max(...xs))/2,z=(Math.min(...zs)+Math.max(...zs))/2;this.X.W.ways.push({pts:P,n,loop:o.loop??1,w:o.w,x,z,y:P[0][2],r:Math.max(...xs)-x+Math.max(...zs)-z,cell:this.X.cell})}
   npc(a,b,ry,o){const[x,z]=this.p(a,b);return this.X.npc({x,y:this.y+(o.y||0),z,ry:this.ry+ry,...o})}
   light(a,y,b,c,p){const[x,z]=this.p(a,b);this.X.light(x,this.y+y,z,c,p)}
   put(id,a,b,ry=0,o={}){if(!PREF[id])return;const[x,z]=this.p(a,b);return placePref(this.X,o.out?this.X.B:this.X.I,id,x,this.y+(o.y||0),z,this.ry+ry,o.col,o)}

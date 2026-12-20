@@ -20,6 +20,10 @@ async def main(a):
             await asyncio.sleep(.2)
         async def shot(n): await g.screenshot(path=n)
         await g.expose_function('SHOT',shot)
+        async def save(n,d):
+            import base64;open(n,'wb').write(base64.b64decode(d.split(',')[1]))
+        await g.expose_function('SAVE',save)
+        await g.evaluate("window.PIC=async(n,k=.9)=>{G.lost=1;G.step(1/60);const d=G.ren.domElement.toDataURL('image/jpeg',k);await SAVE(n,d)};1")
         await g.evaluate(open(R+'/test/boot.js').read()+'\n;1');await g.evaluate("T.start({cash:900000,p:{}})")
         for f in a:
             r=await g.evaluate(open(f).read());print(json.dumps(r,ensure_ascii=False,indent=1)[:6000])

@@ -10,14 +10,16 @@ function normal(h,S,k){const[c,g]=cnv(S),I=g.createImageData(S,S);for(let y=0;y<
 const luma=(c,S)=>{const d=c.getContext('2d').getImageData(0,0,S,S).data,h=new Float32Array(S*S);for(let i=0;i<h.length;i++)h[i]=d[i*4]/255;return h};
 function grain(g,S,base,amt,cells,seed,oct=5){const n=noise(S,cells,oct,seed),I=g.getImageData(0,0,S,S),b=new THREE.Color(base),k=b.getHex();const r=R(seed*3+5);for(let i=0;i<n.length;i++){const v=(n[i]-.5)*amt*2+(r()-.5)*amt*.55,j=i*4;I.data[j]=Math.max(0,Math.min(255,(k>>16)+v*255));I.data[j+1]=Math.max(0,Math.min(255,(k>>8&255)+v*255));I.data[j+2]=Math.max(0,Math.min(255,(k&255)+v*255));I.data[j+3]=255}g.putImageData(I,0,0)}
 /* мокрый асфальт и снег прямо в шейдере */
-const weather=m=>{m.onBeforeCompile=s=>{s.uniforms.uWet=U.wet;s.uniforms.uSnow=U.snow;s.vertexShader='varying vec3 vWP;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;');
+/* kind: 'r' — дорога: машины разъезжают снег, асфальт виден всегда; 'm' — разметка */
+const SNK={r:'uSnow*(.10+.62*smoothstep(.52,.80,nn(vWP.xz*.23)*.62+nn(vWP.xz*1.3)*.38))',m:'uSnow*.30*smoothstep(.45,.8,nn(vWP.xz*1.1))',w:'uSnow*.82*smoothstep(.22,.7,.35+.6*nn(vWP.xz*.6))'};
+const weather=(m,kind='')=>{m.customProgramCacheKey=()=>'wx'+kind;m.onBeforeCompile=s=>{s.uniforms.uWet=U.wet;s.uniforms.uSnow=U.snow;s.vertexShader='varying vec3 vWP;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;');
   s.fragmentShader='varying vec3 vWP;uniform float uWet,uSnow;float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}\n'+s.fragmentShader
   .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
   vec3 wnn=normalize(cross(dFdx(vWP),dFdy(vWP)));float upf=smoothstep(.6,.95,abs(wnn.y));float sn=0.,pd=0.;
   if(uWet>.01){pd=smoothstep(.50,.62,nn(vWP.xz*.16)*.65+nn(vWP.xz*.7)*.35)*upf;roughnessFactor=mix(roughnessFactor,mix(roughnessFactor*.55,.04,pd),uWet);}
-  if(uSnow>.01){sn=uSnow*smoothstep(.25,.75,upf*(.55+.6*nn(vWP.xz*.5)));roughnessFactor=mix(roughnessFactor,.9,sn);}`)
+  if(uSnow>.01){sn=${kind?SNK[kind]+'*upf':'uSnow*smoothstep(.25,.75,upf*(.55+.6*nn(vWP.xz*.5)))'};roughnessFactor=mix(roughnessFactor,.9,sn);}`)
   .replace('#include <color_fragment>',`#include <color_fragment>
-  {vec3 w2=normalize(cross(dFdx(vWP),dFdy(vWP)));float u2=smoothstep(.6,.95,abs(w2.y));float p2=smoothstep(.50,.62,nn(vWP.xz*.16)*.65+nn(vWP.xz*.7)*.35)*u2;diffuseColor.rgb*=1.-uWet*u2*(.38+.22*p2);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.89,.94),uSnow*smoothstep(.25,.75,u2*(.55+.6*nn(vWP.xz*.5))));}`)};return m};
+  {vec3 w2=normalize(cross(dFdx(vWP),dFdy(vWP)));float u2=smoothstep(.6,.95,abs(w2.y));float p2=smoothstep(.50,.62,nn(vWP.xz*.16)*.65+nn(vWP.xz*.7)*.35)*u2;diffuseColor.rgb*=1.-uWet*u2*(.38+.22*p2);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.89,.94),${kind?SNK[kind]+'*u2':'uSnow*smoothstep(.25,.75,u2*(.55+.6*nn(vWP.xz*.5)))'});}`)};return m};
 /* ---------- фасады: плитка 4×4 окна ---------- */
 function facade(S,o,seed){
   const r=R(seed),K=4,c=S/K,[A,a]=cnv(S),[Q,q]=cnv(S),[E,e]=cnv(S),[H,h]=cnv(S);a.fillStyle=o.wall;a.fillRect(0,0,S,S);if(o.grain)grain(a,S,o.wall,o.grain,4,seed+3);q.fillStyle=`rgb(0,${(o.rough??.85)*255|0},${(o.metal||0)*255|0})`;q.fillRect(0,0,S,S);e.fillStyle='#000';e.fillRect(0,0,S,S);h.fillStyle='#fff';h.fillRect(0,0,S,S);
@@ -49,7 +51,7 @@ export class Signs{constructor(){[this.c,this.g]=cnv(2048,2048);this.g.fillStyle
   uv(t,bg='#0e7f86',fg='#fff',font='Unbounded'){const k=t+bg+fg;if(this.k[k])return this.k[k];const i=this.n++%128,x=(i%4)*512,y=(i>>2)*64,g=this.g;g.fillStyle=bg;g.fillRect(x,y,512,64);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';let s=44;do{g.font=`800 ${s}px ${font},Onest,Arial,sans-serif`;s-=2}while(g.measureText(t).width>480&&s>12);g.fillText(t,x+256,y+34);this.tx.needsUpdate=true;return this.k[k]=[x/2048+.001,1-(y+63)/2048,(x+511)/2048,1-(y+1)/2048]}}
 export function makeMaterials(Q){
   ANI=[1,4,8][Q];const S=[256,512,1024][Q],s2=[128,256,256][Q],M={},std=(o,u={})=>{const m=new THREE.MeshStandardMaterial({vertexColors:true,...o});Object.assign(m.userData,u);return m};
-  const gnd=(name,base,amt,cells,s,ro,k,post)=>{const Z=[256,512,512][Q],[c,g]=cnv(Z);g.fillStyle=base;g.fillRect(0,0,Z,Z);grain(g,Z,base,amt,cells,cells*7+3);if(post)post(g,Z);M[name]=weather(std({map:T(c),roughness:ro,...(Q&&k?{normalMap:normal(luma(c,Z),Z,k)}:{})},{s,noCast:true}))};
+  const gnd=(name,base,amt,cells,s,ro,k,post)=>{const Z=[256,512,512][Q],[c,g]=cnv(Z);g.fillStyle=base;g.fillRect(0,0,Z,Z);grain(g,Z,base,amt,cells,cells*7+3);if(post)post(g,Z);M[name]=weather(std({map:T(c),roughness:ro,...(Q&&k?{normalMap:normal(luma(c,Z),Z,k)}:{})},{s,noCast:true}),name==='asphalt'?'r':name==='walk'?'w':'')};
   const r=R(77);
   gnd('asphalt','#5b5a59',.06,14,7,.97,2.4,(g,Z)=>{g.strokeStyle='#3b3b3c66';for(let i=0;i<4;i++){g.lineWidth=.5+r()*.8;g.beginPath();let x=r()*Z,y=r()*Z;g.moveTo(x,y);for(let k=0;k<9;k++){x+=(r()-.5)*Z*.16;y+=(r()-.4)*Z*.12;g.lineTo(x,y)}g.stroke()}g.fillStyle='#0000000d';for(let i=0;i<3;i++)g.fillRect(r()*Z,r()*Z,Z*(.1+r()*.2),Z*(.06+r()*.12))});
   gnd('dirt','#8a7558',.16,5,7,1,3);gnd('grass','#4c5d35',.09,18,6,1,3,(g,Z)=>{for(let i=0;i<Z*9;i++){g.strokeStyle=`hsla(${74+r()*26},${28+r()*18}%,${20+r()*20}%,.5)`;g.lineWidth=1;const x=r()*Z,y=r()*Z;g.beginPath();g.moveTo(x,y);g.lineTo(x+(r()-.5)*5,y-3-r()*6);g.stroke()}});
@@ -65,7 +67,7 @@ export function makeMaterials(Q){
   FAC.forEach((o,i)=>{const f=facade(S,o,i*131+17);M['fac'+i]=std({map:T(f.A),roughnessMap:T(f.Q,false),metalnessMap:T(f.Q,false),roughness:1,metalness:1,emissiveMap:T(f.E),emissive:'#fff',emissiveIntensity:0,...(Q?{normalMap:normal(luma(f.H,S),S,o.curtain?1:2.5)}:{})},{s:12.8,night:i===7?1.6:1.05})});
   const p=(n,o,u)=>M[n]=std(o,u);
   p('paint',{roughness:.6});p('metal',{roughness:.34,metalness:.85});p('gloss',{roughness:.18,metalness:.1});p('matte',{roughness:.95});p('mark',{roughness:.8,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2},{noCast:true});
-  M.mark=weather(M.mark);M.paint=weather(M.paint);
+  M.mark=weather(M.mark,'m');M.paint=weather(M.paint);
   p('glow',{emissive:'#fff',emissiveIntensity:1,roughness:.5},{noCast:true});M.glow.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=vColor*1.6;')};
   p('lamp',{emissive:'#fff',emissiveIntensity:0,roughness:.5},{noCast:true,night:3.2});M.lamp.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=vColor;')};
   p('glass',{color:'#bcd4dc',transparent:true,opacity:.22,roughness:.04,metalness:.2,depthWrite:false},{noCast:true,noRecv:true,order:3});p('glassD',{color:'#1d2a30',transparent:true,opacity:.62,roughness:.05,metalness:.6,depthWrite:false},{noCast:true,order:3});
