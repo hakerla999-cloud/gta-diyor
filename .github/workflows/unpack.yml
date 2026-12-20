@@ -1,0 +1,24 @@
+# Unpacks gta-diyor.zip that was uploaded through the website: puts the project into the repository and removes the archive.
+name: Unpack
+on:
+  push:
+    paths: ["gta-diyor*.zip"]
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack the project and remove the archive
+        run: |
+          set -e
+          f=$(ls gta-diyor*.zip | head -1)
+          unzip -q -o "$f" -d /tmp/p
+          rm -rf /tmp/p/.github
+          rsync -a --delete --exclude .git --exclude .github /tmp/p/ ./
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "GTA DIYOR PRO 2026: source, programs, instructions"
+          git push
