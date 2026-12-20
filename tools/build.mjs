@@ -1,0 +1,11 @@
+import{build}from'esbuild';import{readdirSync,copyFileSync,mkdirSync,existsSync}from'fs';
+const R=new URL('..',import.meta.url).pathname,f=R+'node_modules/@fontsource-variable/';mkdirSync(R+'public/fonts',{recursive:true});
+for(const[p,n]of[['unbounded',['latin','latin-ext','cyrillic']],['onest',['latin','latin-ext','cyrillic']]])for(const s of n)if(existsSync(f+p+'/files'))copyFileSync(`${f}${p}/files/${p}-${s}-wght-normal.woff2`,`${R}public/fonts/${p}-${s}.woff2`);
+{const{PREF}=await import(R+'client/prefabs.js');const{writeFileSync}=await import('fs');writeFileSync(R+'shared/prefs.gen.js','// made by tools/build.mjs: price, section and name of every prefab\nexport const PP='+JSON.stringify(Object.fromEntries(Object.values(PREF).map(p=>[p.id,[p.price,p.cat,p.n]])))+';\n')}
+const AR=process.argv.slice(2).filter(a=>!a.startsWith('-'));
+await build({entryPoints:AR[0]?[AR[0]]:[R+'client/main.js'],bundle:true,format:'esm',target:'es2022',minify:!process.argv.includes('--dev'),sourcemap:false,outfile:AR[1]||R+'public/game.js',logLevel:'warning',legalComments:'none'});
+if(!AR[0])await build({entryPoints:[R+'client/admin_page.js'],bundle:true,format:'esm',target:'es2022',minify:true,outfile:R+'public/admin.js',logLevel:'warning',legalComments:'none'});
+/* список файлов с размером и SHA-256: по нему игра обновляется и чинит себя */
+if(!AR[0]){const{createHash}=await import('crypto'),{readFileSync,writeFileSync,statSync}=await import('fs'),P=R+'public/',V=JSON.parse(readFileSync(R+'package.json')).version,sha=b=>createHash('sha256').update(b).digest('hex');
+const L=['index.html','style.css','game.js','human.bin','human.json','manifest.webmanifest','privacy.html','privacy.js','icon-192.png','icon-512.png','icon-180.png','icon-mask.png',...readdirSync(P+'fonts').sort().map(f=>'fonts/'+f)].filter(f=>existsSync(P+f)).map(f=>{const b=readFileSync(P+f);return[f,b.length,sha(b)]});
+const build=sha(L.map(f=>f.join()).join('|')).slice(0,12);writeFileSync(P+'version.json',JSON.stringify({ver:V,build,date:new Date().toISOString().slice(0,10),size:L.reduce((a,f)=>a+f[1],0),files:L}));writeFileSync(P+'sw.js',readFileSync(R+'client/sw.src.js','utf8').replace('__BUILD__',build));console.log(`GTA DIYOR PRO ${V} build ${build}: ${L.length} files, ${(L.reduce((a,f)=>a+f[1],0)/1048576).toFixed(2)} MB`)}

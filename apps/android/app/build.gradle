@@ -1,0 +1,47 @@
+plugins { id 'com.android.application' }
+
+def site = System.getenv('SITE') ?: 'https://gta-diyor.onrender.com'
+def pkg = new groovy.json.JsonSlurper().parse(file('../../../package.json'))
+
+android {
+    namespace 'uz.diyor.gtadiyor'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'uz.diyor.gtadiyor'
+        minSdk 24
+        targetSdk 36
+        // 1.2.3 -> 10203; Google Play wants a bigger number every time, so raise the version in package.json before each upload
+        versionCode(pkg.version.tokenize('.').with { (it[0] as int) * 10000 + (it[1] as int) * 100 + (it[2] as int) })
+        versionName pkg.version
+        buildConfigField 'String', 'SITE', "\"${site}\""
+    }
+    buildFeatures { buildConfig true }
+    // the game files are copied from public/ so the app opens without the internet
+    sourceSets { main { assets.srcDirs += ["$buildDir/game-assets"] } }
+    signingConfigs {
+        release {
+            def ks = System.getenv('KEYSTORE_FILE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig System.getenv('KEYSTORE_FILE') ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    androidResources { noCompress 'bin' }
+    lint { abortOnError false }
+}
+
+tasks.register('copyGame', Copy) {
+    from('../../../public') { include 'index.html', 'style.css', 'game.js', 'human.bin', 'human.json', 'manifest.webmanifest', 'privacy.html', 'privacy.js', 'icon-*.png', 'fonts/**', 'version.json', 'downloads.json' }
+    into "$buildDir/game-assets/game"
+}
+preBuild.dependsOn copyGame

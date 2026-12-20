@@ -1,0 +1,17 @@
+1 ICON "icon.ico"
+1 VERSIONINFO
+FILEVERSION 1,0,0,0
+PRODUCTVERSION 1,0,0,0
+FILEOS 0x40004
+FILETYPE 1
+BEGIN
+  BLOCK "StringFileInfo" BEGIN BLOCK "040904B0" BEGIN
+    VALUE "FileDescription", "GTA DIYOR PRO 2026"
+    VALUE "ProductName", "GTA DIYOR PRO 2026"
+    VALUE "FileVersion", "1.0.0"
+    VALUE "ProductVersion", "1.0.0"
+    VALUE "OriginalFilename", "GTA-DIYOR-Windows.exe"
+    VALUE "LegalCopyright", "Independent game. Not affiliated with Rockstar Games."
+  END END
+  BLOCK "VarFileInfo" BEGIN VALUE "Translation", 0x409, 1200 END
+END

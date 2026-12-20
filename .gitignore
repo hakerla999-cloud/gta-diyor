@@ -1,0 +1,12 @@
+node_modules/
+data/
+apps/android/build-local/
+apps/android/app/build/
+apps/android/.gradle/
+apps/desktop/game/
+apps/*/dist/
+*.keystore
+*.key
+pass.txt
+.env
+__pycache__/

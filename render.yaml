@@ -1,0 +1,20 @@
+# Render Blueprint: New → Blueprint → pick this repository → Apply.
+# SECRET and OWNER_KEY are made by Render itself and never appear in the code.
+services:
+  - type: web
+    name: gta-diyor
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: SECRET
+        generateValue: true
+      - key: OWNER_KEY
+        generateValue: true
+      # For a permanent database add DATABASE_URL (any PostgreSQL). Without it the free disk is wiped on every restart
+      # and accounts are restored from the sealed copies that players keep on their devices.
