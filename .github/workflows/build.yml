@@ -1,0 +1,92 @@
+# Builds and checks the programs on real Windows, macOS and Linux machines and the Android app with the official SDK.
+# Start: Actions → "Programs" → Run workflow, or push a tag like v1.0.1 (then the files also go to Releases).
+name: Programs
+on:
+  workflow_dispatch:
+    inputs:
+      site: { description: "Address of the game", default: "https://gta-diyor.onrender.com" }
+  push: { tags: ["v*"] }
+permissions: { contents: write }
+env:
+  SITE: ${{ github.event.inputs.site || vars.SITE || 'https://gta-diyor.onrender.com' }}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test -- fast
+  desktop:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.24", cache: false }
+      - run: npm ci && npm run build && bash apps/desktop/build.sh "$SITE"
+      - run: apps/desktop/dist/GTA-DIYOR-Linux --selftest
+      - uses: actions/upload-artifact@v4
+        with: { name: desktop, path: apps/desktop/dist }
+  windows:
+    needs: desktop
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: desktop }
+      - name: Self-test, install, icon on the desktop, uninstall
+        shell: pwsh
+        run: |
+          $p = Start-Process .\GTA-DIYOR-Windows.exe -ArgumentList '--selftest' -Wait -PassThru -RedirectStandardOutput out.txt
+          Get-Content out.txt; if ($p.ExitCode -ne 0) { exit 1 }
+          $p = Start-Process .\GTA-DIYOR-Windows.exe -ArgumentList '--install' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { exit 1 }
+          $l = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\GTA DIYOR PRO 2026.lnk"
+          if (-not (Test-Path $l)) { Write-Error "no icon"; exit 1 }
+          Start-Process .\GTA-DIYOR-Windows.exe -ArgumentList '--uninstall' -Wait
+          if (Test-Path $l) { Write-Error "icon is still there"; exit 1 }
+  mac:
+    needs: desktop
+    strategy: { matrix: { include: [{ os: macos-latest, zip: GTA-DIYOR-Mac-M1.zip }, { os: macos-15-intel, zip: GTA-DIYOR-Mac-Intel.zip }] } }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: desktop }
+      - run: unzip -q ${{ matrix.zip }} && "GTA DIYOR.app/Contents/MacOS/gta-diyor" --selftest
+  android:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.13" }
+      - run: npm ci && npm run build
+      - name: Signing key from the repository secrets (optional)
+        env: { KEYSTORE_BASE64: "${{ secrets.KEYSTORE_BASE64 }}" }
+        run: if [ -n "$KEYSTORE_BASE64" ]; then echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/gta.keystore"; echo "KEYSTORE_FILE=$RUNNER_TEMP/gta.keystore" >> "$GITHUB_ENV"; fi
+      - name: APK for installing and AAB for Google Play
+        working-directory: apps/android
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS || 'gta' }}
+          KEY_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: gradle --no-daemon assembleRelease bundleRelease
+      - run: mkdir out && cp apps/android/app/build/outputs/apk/release/*.apk out/GTA-DIYOR-Android.apk && cp apps/android/app/build/outputs/bundle/release/*.aab out/GTA-DIYOR-GooglePlay.aab
+      - uses: actions/upload-artifact@v4
+        with: { name: android, path: out }
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, mac, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: all, merge-multiple: true }
+      - run: gh release create "$GITHUB_REF_NAME" all/* --repo "$GITHUB_REPOSITORY" --generate-notes
+        env: { GH_TOKEN: "${{ github.token }}" }
