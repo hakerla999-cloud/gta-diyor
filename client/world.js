@@ -4,6 +4,7 @@ import{Batch,merged}from'./geo.js';
 import{P,N,H,AV,ST,SW,hw,line,block,rng,hash,nodes,edges,MROAD,WID,PLOTS,METRO}from'../shared/layout.js';
 import{BLOCK,outer,metro}from'./blocks.js';
 import{PREF,prefGeo,prefBoxes}from'./prefabs.js';
+import{U}from'./tex.js';
 const LK=i=>i===2||i===4||i===6;
 const CS=24,kk=(x,z)=>Math.floor(x/CS)*8192+Math.floor(z/CS);
 export const DR=[3,5,8];
@@ -19,10 +20,10 @@ function heights(){
   for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){const d=Math.hypot(MX0+i*MC-188,MZ0+j*MC+1083);if(d<34){const w=Math.max(0,Math.min(1,(d-20)/14));HM[j*MW+i]=87.2+(HM[j*MW+i]-87.2)*w}}
 }
 export function terrain(x,z){if(z<-690&&x>MX0&&x<-MX0&&z>MZ0){const u=(x-MX0)/MC,v=(z-MZ0)/MC,i=Math.min(MW-2,u|0),j=Math.min(MH-2,v|0),a=u-i,b=v-j,o=j*MW+i;return(HM[o]*(1-a)+HM[o+1]*a)*(1-b)+(HM[o+MW]*(1-a)+HM[o+MW+1]*a)*b}if(z>742)return z<800?-(z-742)*.03:-1.74-(z-800)*.07;return 0}
-const SOFT=new Set(['mark','pool','leaf','palm','fir','water','far','asphalt','grass','sand','dirt','walk','sign']);
+const SOFT=new Set(['shopF','flagU','mark','pool','leaf','palm','fir','water','far','asphalt','grass','sand','dirt','walk','sign']);
 /* ---------- мир ---------- */
 export class World{
-  constructor(scene,M,Q){Object.assign(this,{scene,M,Q});heights();this.col=new Map();this.sf=new Map();this.holes=[];this.cells=new Map();this.doors=[];this.gates=[];this.acts=[];this.npcs=[];this.ways=[];this.lights=[];this.stops=[];this.parked=[];this.spots=[];this.dyn=[];this.tl=[];this.stamp=0;this.protos();this.backdrop();this.signals()}
+  constructor(scene,M,Q){Object.assign(this,{scene,M,Q});heights();this.col=new Map();this.sf=new Map();this.holes=[];this.cells=new Map();this.doors=[];this.gates=[];this.acts=[];this.npcs=[];this.bots=[];this.ways=[];this.lights=[];this.stops=[];this.parked=[];this.spots=[];this.belts=[];this.movers=[];this.dyn=[];this.tl=[];this.stamp=0;this.RS=[36,50,74][Q];U.rs.value=this.RS;this.protos();this.backdrop();this.signals()}
   /* --- столкновения --- */
   addCol(x,z,w,d,ry=0,y0=0,y1=4,o={}){const c={x,z,hw:w/2,hd:d/2,c:Math.cos(ry),s:Math.sin(ry),ry,y0,y1,on:true,q:0,...o};const r=Math.hypot(w,d)/2;c.k=[];for(let a=Math.floor((x-r)/CS);a<=Math.floor((x+r)/CS);a++)for(let b=Math.floor((z-r)/CS);b<=Math.floor((z+r)/CS);b++){const k=a*8192+b;let l=this.col.get(k);if(!l)this.col.set(k,l=[]);l.push(c);c.k.push(k)}return c}
   delCol(c){for(const k of c.k){const l=this.col.get(k),i=l?.indexOf(c);if(i>=0)l.splice(i,1)}}
@@ -36,6 +37,9 @@ export class World{
   near(x,z,r,f){this.stamp++;for(let a=Math.floor((x-r)/CS);a<=Math.floor((x+r)/CS);a++)for(let b=Math.floor((z-r)/CS);b<=Math.floor((z+r)/CS);b++){const l=this.col.get(a*8192+b);if(l)for(const c of l)if(c.q!==this.stamp){c.q=this.stamp;if(c.on)f(c)}}}
   /* круг (человек) выталкивается из стен */
   push(p,r,y0,y1,skip){let hit=null;for(let it=0;it<3;it++){let moved=false;this.near(p.x,p.z,r+.5,c=>{if(c.y1<=y0||c.y0>=y1||c===skip)return;const dx=p.x-c.x,dz=p.z-c.z,a=dx*c.c-dz*c.s,b=dx*c.s+dz*c.c,qa=Math.max(-c.hw,Math.min(c.hw,a)),qb=Math.max(-c.hd,Math.min(c.hd,b));let na=a-qa,nb=b-qb,d=Math.hypot(na,nb);if(d>=r)return;let m;if(d<1e-5){const ex=c.hw-Math.abs(a),ez=c.hd-Math.abs(b);if(ex<ez){na=Math.sign(a)||1;nb=0;m=ex+r}else{na=0;nb=Math.sign(b)||1;m=ez+r}}else{na/=d;nb/=d;m=r-d}p.x+=(na*c.c+nb*c.s)*m;p.z+=(-na*c.s+nb*c.c)*m;moved=true;hit=c});if(!moved)break}return hit}
+  /* движущаяся лента эскалатора под ногами */
+  belt(x,z,y){for(const s of this.belts){const dx=x-s.x,dz=z-s.z,a=dx*s.c-dz*s.s,c=dx*s.s+dz*s.c;if(Math.abs(a)>s.hw||Math.abs(c)>s.hd)continue;if(Math.abs(s.ya+(s.yb-s.ya)*(c/s.hd*.5+.5)-y)<.35)return s}return null}
+  move(t,f){for(const m of this.movers){if(Math.abs(m.x-f.x)>60||Math.abs(m.z-f.z)>60)continue;m.f(t)}}
   /* свободен ли круг на этой высоте */
   clear(x,z,r,y0,y1){let ok=true;this.near(x,z,r,c=>{if(!ok||c.y1<=y0||c.y0>=y1)return;const dx=x-c.x,dz=z-c.z,a=Math.max(0,Math.abs(dx*c.c-dz*c.s)-c.hw),b=Math.max(0,Math.abs(dx*c.s+dz*c.c)-c.hd);if(a*a+b*b<r*r)ok=false});return ok}
   /* пересекает ли шаг хоть одну стену: последняя защита, чтобы никто не прошёл насквозь */
@@ -88,16 +92,21 @@ export class World{
   edgeT(k){return edges[k].t}
   key(x,z){return[Math.floor((x+H)/P),Math.floor((z+H)/P)]}
   build(i,j){const k=i+','+j;let c=this.cells.get(k);if(c)return c;c={i,j,k,ins:{},g:new THREE.Group(),n:new THREE.Group(),first:!this.done?.has(k),meshes:[],x:line(i)+P/2,z:line(j)+P/2};(this.done||(this.done=new Set())).add(k);this.cells.set(k,c);
-    const B=new Batch(this.M),I=new Batch(this.M),X=new Ctx(this,c,B,I,rng(hash(i,j)+9));if(c.first){B.rec=[];I.rec=[]}
+    const B=new Batch(this.M),I=new Batch(this.M.inside),X=new Ctx(this,c,B,I,rng(hash(i,j)+9));if(c.first){B.rec=[];I.rec=[]}
     if(i>=0&&i<N&&j>=0&&j<N){const b=block(i,j);cityGround(X,b);(BLOCK[b.k]||BLOCK.RES)(X,b)}else outer(X,i,j);
     for(const t of this.tl)if(Math.floor((t.x+H)/P)===i&&Math.floor((t.z+H)/P)===j){X.in('tl',t.x,this.base(t.x,t.z),t.z,1,t.ry);if(c.first)this.addCol(t.x,t.z,.3,.3,0,0,5)}
     if(c.first){this.solidify(B.rec.concat(I.rec));B.rec=I.rec=null}B.build(c.g);I.build(c.n,{shadow:false});const o=new THREE.Object3D();for(const t in c.ins){const a=c.ins[t],n=a.length/5,p=this.PR[t];for(const m in p){const im=new THREE.InstancedMesh(p[m],this.M[m],n);for(let q=0;q<n;q++){o.position.set(a[q*5],a[q*5+1],a[q*5+2]);o.rotation.set(0,a[q*5+4],0);o.scale.setScalar(a[q*5+3]);o.updateMatrix();im.setMatrixAt(q,o.matrix)}im.castShadow=!['lamp','glass'].includes(m);im.receiveShadow=true;im.computeBoundingSphere();im.matrixAutoUpdate=false;c.g.add(im)}}
     this.scene.add(c.g,c.n);c.n.visible=false;this.farShow(k,false);this.onCell?.(c,true);return c}
+  /* вещи и люди в комнатах первого этажа: собираются по частям, когда игрок рядом, и убираются, когда он далеко */
+  rooms(x,z,ms=3.5,y){const Q=this.Q,RB=[48,66,90][Q],RS=this.RS,L=this.rq||(this.rq=[]);let b=null,bd=RB,left=0;for(const c of this.cells.values()){if(!c.rooms||Math.abs(x-c.x)>P/2+RB*1.8||Math.abs(z-c.z)>P/2+RB*1.8)continue;for(const r of c.rooms){let d=Math.hypot(x-r.x,z-r.z)-r.R;if(r.y!==undefined&&y!==undefined&&Math.abs(y-r.y)>2.6)d+=RB*.62;if(r.on){if(d>RB*1.75)this.dropRoom(r);else r.on.g.visible=d<RS+6}else if(d<RB){left++;if(d<bd){bd=d;b=r}}if(r.cov)r.cov.visible=!(r.on&&r.on.g.visible)}}
+    if(!b)return 0;const t=performance.now();do{if(this.stepRoom(b))return left-1}while(performance.now()-t<ms);return left}
+  stepRoom(r){let w=r.w;if(!w){const first=!this.done.has(r.k);this.done.add(r.k);const tok={g:new THREE.Group(),ins:{},first,k:r.k},B=new Batch(this.M.inside);if(first)B.rec=[];const X=new Ctx(this,tok,B,B,rng(r.seed));w=r.w={tok,B,first,it:r.fn(X)}}if(w.it?.next&&!w.it.next().done)return false;if(w.first){this.solidify(w.B.rec);w.B.rec=null}w.B.build(w.tok.g,{shadow:false});this.scene.add(w.tok.g);r.on=w.tok;r.w=null;return true}
+  dropRoom(r){const t=r.on||r.w?.tok;if(!t)return;t.g.traverse(m=>m.geometry?.dispose());t.g.removeFromParent();for(const l of['acts','npcs','bots','ways','lights'])this[l]=this[l].filter(e=>e.cell!==t);r.on=r.w=null}
   /* всё, что нарисовано на уровне тела, твёрдое: если рядом с предметом человек мог бы пройти насквозь, ставится стена по его размеру */
-  solidify(L){const doors=this.doors.map(d=>d.c).filter(c=>c.on);for(const c of doors)c.on=false;const free=(x,z,y)=>this.clear(x,z,.24,y+.46,y+1.72);let n=0;L.sort((a,b)=>b[3]*b[5]-a[3]*a[5]);for(const[x,y,z,w,h,d,ry,k]of L){const y1=y+h;if(SOFT.has(k)||Math.max(w,d)<.1&&h<.5||Math.max(w,d)<.045)continue;const c=Math.cos(ry),s=Math.sin(ry),nx=Math.min(60,Math.max(1,Math.ceil(w/.6))),nz=Math.min(60,Math.max(1,Math.ceil(d/.6)));let need=false;for(let i=0;i<=nx&&!need;i++)for(let j=0;j<=nz&&!need;j++){if(i&&j&&i<nx&&j<nz)continue;const a=(i/nx-.5)*w*.98,b=(j/nz-.5)*d*.98,u=x+a*c+b*s,v=z-a*s+b*c,g=this.ground(u,v,y1-.62,0);if(g<-50||g>y1-.6||g<y-1.5)continue;if(free(u,v,g))need=true}if(need){this.addCol(x,z,Math.max(w,.05),Math.max(d,.05),ry,y,y1,{auto:1});n++}}for(const c of doors)c.on=true;this.autoN=(this.autoN||0)+n}
-  drop(c){this.onCell?.(c,false);for(const G of[c.g,c.n]){G.traverse(m=>{if(m.isInstancedMesh)m.dispose();else if(m.geometry)m.geometry.dispose()});G.removeFromParent()}for(const l of['doors','gates','acts','npcs','ways','lights','parked','dyn'])this[l]=this[l].filter(e=>{if(e.cell!==c)return true;e.free?.();return false});this.cells.delete(c.k);this.farShow(c.k,true)}
+  solidify(L){const doors=this.doors.map(d=>d.c).filter(c=>c.on);for(const c of doors)c.on=false;const free=(x,z,y,r=.24)=>this.clear(x,z,r,y+.46,y+1.72);let n=0;L.sort((a,b)=>b[3]*b[5]-a[3]*a[5]);for(const[x,y,z,w,h,d,ry,k]of L){const y1=y+h;if(SOFT.has(k)||Math.max(w,d)<.1&&h<.5||Math.max(w,d)<.045)continue;const c=Math.cos(ry),s=Math.sin(ry),nx=Math.min(60,Math.max(1,Math.ceil(w/.6))),nz=Math.min(60,Math.max(1,Math.ceil(d/.6)));let need=false;for(let i=0;i<=nx&&!need;i++)for(let j=0;j<=nz&&!need;j++){if(i&&j&&i<nx&&j<nz)continue;const a=(i/nx-.5)*w*.98,b=(j/nz-.5)*d*.98,u=x+a*c+b*s,v=z-a*s+b*c,g=this.ground(u,v,y1-.62,0);if(g<-50||g>y1-.6||g<y-1.5)continue;if(free(u,v,g,h>2&&Math.max(w,d)>2?.08:.24))need=true}if(need){this.addCol(x,z,Math.max(w,.05),Math.max(d,.05),ry,y,y1,{auto:1});n++}}for(const c of doors)c.on=true;this.autoN=(this.autoN||0)+n}
+  drop(c){this.onCell?.(c,false);if(c.rooms)for(const r of c.rooms)this.dropRoom(r);for(const G of[c.g,c.n]){G.traverse(m=>{if(m.isInstancedMesh)m.dispose();else if(m.geometry)m.geometry.dispose()});G.removeFromParent()}for(const l of['doors','gates','acts','npcs','bots','ways','lights','parked','dyn','belts','movers'])this[l]=this[l].filter(e=>{if(e.cell!==c)return true;e.free?.();return false});this.cells.delete(c.k);this.farShow(c.k,true)}
   /* подгружает мир вокруг игрока; возвращает, сколько осталось */
-  stream(x,z,n=1){const[i,j]=this.key(x,z),R=DR[this.DQ??this.Q],L=[];for(let a=-R;a<=R;a++)for(let b=-R;b<=R;b++){const d=Math.hypot(a,b);if(d<=R+.3&&!this.cells.has((i+a)+','+(j+b)))L.push([d,i+a,j+b])}L.sort((p,q)=>p[0]-q[0]);for(const q of L.slice(0,n))this.build(q[1],q[2]);for(const c of[...this.cells.values()])if(Math.hypot(c.i-i,c.j-j)>R+1.6)this.drop(c);for(const c of this.cells.values())c.n.visible=Math.abs(x-c.x)<P/2+34&&Math.abs(z-c.z)<P/2+34;return Math.max(0,L.length-n)}
+  stream(x,z,n=1,y){const[i,j]=this.key(x,z),R=Math.max(1.6,DR[this.DQ??this.Q]-(this.cut||0)),L=[];for(let a=-R;a<=R;a++)for(let b=-R;b<=R;b++){const d=Math.hypot(a,b);if(d<=R+.3&&!this.cells.has((i+a)+','+(j+b)))L.push([d,i+a,j+b])}L.sort((p,q)=>p[0]-q[0]);for(const q of L.slice(0,n))this.build(q[1],q[2]);for(const c of[...this.cells.values()])if(Math.hypot(c.i-i,c.j-j)>R+1.6)this.drop(c);for(const c of this.cells.values())c.n.visible=Math.abs(x-c.x)<P/2+34&&Math.abs(z-c.z)<P/2+34;return Math.max(0,L.length-n)+this.rooms(x,z,n>1?14:[2.5,3.5,4][this.Q],y)}
 }
 export function rayBox(o,d,c,max){const dx=o.x-c.x,dz=o.z-c.z,a=dx*c.c-dz*c.s,b=dx*c.s+dz*c.c,da=d.x*c.c-d.z*c.s,db=d.x*c.s+d.z*c.c;let t0=0,t1=max;for(const[p,v,h]of[[a,da,c.hw],[b,db,c.hd]]){if(Math.abs(v)<1e-9){if(Math.abs(p)>h)return max;continue}let q=(-h-p)/v,r=(h-p)/v;if(q>r)[q,r]=[r,q];t0=Math.max(t0,q);t1=Math.min(t1,r);if(t0>t1)return max}if(Math.abs(d.y||0)<1e-9){if(o.y<c.y0||o.y>c.y1)return max}else{let q=(c.y0-o.y)/d.y,r=(c.y1-o.y)/d.y;if(q>r)[q,r]=[r,q];t0=Math.max(t0,q);t1=Math.min(t1,r);if(t0>t1)return max}return t0>0?t0:(t1<max&&t0===0?0:max)}
 /* инструменты строителя: рисует и сразу ставит твёрдую стену */
@@ -109,6 +118,9 @@ export class Ctx{
   far(x,y,z,w,h,d,ry,c){if(this.f)this.W.farBox(this.cell.k,x,y,z,w,h,d,ry,c)}
   act(o){o.cell=this.cell;this.W.acts.push(o);return o}
   npc(o){o.cell=this.cell;this.W.npcs.push(o);return o}
+  bot(o){o.cell=this.cell;this.W.bots.push(o);return o}
+  /* комната, которую наполняет fn (можно по частям: function*) */
+  room(x,z,R,fn,o={}){const c=this.cell,L=c.rooms||(c.rooms=[]);L.push({...o,x,z,R,fn,k:(c.k??'')+':'+L.length,seed:hash(x*10|0,z*10|0)+3})}
   light(x,y,z,c='#ffe2b8',p=14,o={}){this.W.lights.push({x,y,z,c,p,cell:this.cell,...o})}
   tree(k,x,z,s=1,y){this.in(k,x,y??this.W.base(x,z),z,s*(.85+this.r()*.35),this.r()*6.3);this.col(x,z,.5,.5,0,0,4)}
   lamp(x,z,ry){const y=this.W.base(x,z);this.in('lamp',x,y,z,1,ry);this.col(x,z,.25,.25,0,0,7);this.light(x+Math.sin(ry)*1.75,y+4.9,z+Math.cos(ry)*1.75,'#ffd9a0',19,{street:1});this.pool(x+Math.sin(ry)*2,y,z+Math.cos(ry)*2,13)}
@@ -132,8 +144,10 @@ export class Frame{
   sign(t,a,y,b,w,h,bg,fg,o={}){const[x,z]=this.p(a,b),ry=this.ry+(o.ry||0),c=Math.cos(ry),s=Math.sin(ry),uv=this.X.W.M.signs.uv(t,bg,fg),q=(u,v)=>[x+u*c,this.y+y+v,z-u*s];this.X.B.quad('sign',q(-w/2,0),q(w/2,0),q(w/2,h),q(-w/2,h),'#fff',uv,[s,0,c])}
   act(a,y,b,r,f,o={}){const[x,z]=this.p(a,b);return this.X.act({x,y:this.y+y,z,r,f,...o})}
   /* дорожка для гуляющих: точки [a,b,y], n — сколько людей */
-  way(pts,n,o={}){const P=pts.map(([a,b,y])=>{const[x,z]=this.p(a,b);return[x,z,this.y+(y??o.y??0)]}),xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x=(Math.min(...xs)+Math.max(...xs))/2,z=(Math.min(...zs)+Math.max(...zs))/2;this.X.W.ways.push({pts:P,n,loop:o.loop??1,w:o.w,x,z,y:P[0][2],r:Math.max(...xs)-x+Math.max(...zs)-z,cell:this.X.cell})}
-  npc(a,b,ry,o){const[x,z]=this.p(a,b);return this.X.npc({x,y:this.y+(o.y||0),z,ry:this.ry+ry,...o})}
+  way(pts,n,o={}){const P=pts.map(([a,b,y])=>{const[x,z]=this.p(a,b);return[x,z,this.y+(y??o.y??0)]}),xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x=(Math.min(...xs)+Math.max(...xs))/2,z=(Math.min(...zs)+Math.max(...zs))/2;this.X.W.ways.push({pts:P,n,one:o.one,loop:o.loop??1,w:o.w,x,z,y:P[0][2],r:Math.max(...xs)-x+Math.max(...zs)-z,cell:this.X.cell})}
+  npc(a,b,ry,o){const[x,z]=this.p(a,b);return this.X.npc({...o,x,y:this.y+(o.y||0),z,ry:this.ry+ry})}
+  /* робот: kind — вид, go — куда катается [[a,b],…] */
+  bot(a,b,ry,kind,o={}){const[x,z]=this.p(a,b);return this.X.bot({...o,kind,x,y:this.y+(o.y||0),z,ry:this.ry+ry,go:o.go?.map(q=>this.p(q[0],q[1]))})}
   light(a,y,b,c,p){const[x,z]=this.p(a,b);this.X.light(x,this.y+y,z,c,p)}
   put(id,a,b,ry=0,o={}){if(!PREF[id])return;const[x,z]=this.p(a,b);return placePref(this.X,o.out?this.X.B:this.X.I,id,x,this.y+(o.y||0),z,this.ry+ry,o.col,o)}
   door(a,b,w,h,o={}){const[x,z]=this.p(a,b);this.X.W.doors.push(makeDoor(this.X,x,this.y+(o.y||0),z,this.ry+(o.ry||0),w,h,o))}
@@ -170,12 +184,12 @@ function cityGround(X,b){
   const cut=(v0,v1,q)=>[v0+(LK(q)?AV:0),v1-(LK(q+1)?AV:0)],ow=(a,e,f,g)=>{B.flat('walk',a,e,f,g,.15);B.box('concrete',(a+f)/2,-.05,(e+g)/2,f-a+.04,.19,g-e+.04,'#c9c5bb',{no:'tb'})},[tz,dz]=cut(T,D,j),[lx,rx]=cut(L,R,i);if(i===0)ow(L,tz,L+SW,dz);if(i===N-1)ow(R-SW,tz,R,dz);if(j===0)ow(lx,T,rx,T+SW);if(j===N-1)ow(lx,D-SW,rx,D);
   // разметка: [ось, начало, конец, центр дороги, знак половины, тип, направление к концу?]
   const mk=(ax,a0,a1,cen,sg,av,toEnd,edge)=>{const F=(u0,u1,v0,v1,col='#eceae2')=>{const p=Math.min(cen+sg*v0,cen+sg*v1),q=Math.max(cen+sg*v0,cen+sg*v1);ax==='x'?B.flat('mark',u0,p,u1,q,.012,col):B.flat('mark',p,u0,q,u1,.012,col)},w=av?AV:ST;
-    const A=a0+7,E=a1-7;if(av){F(A,E,.10,.24,'#e7b93a');for(let u=A+2;u<E-3;u+=9)F(u,u+3.6,3.95,4.10);F(A,E,w-.42,w-.28)}else{for(let u=A+1;u<E-3;u+=7)F(u,u+3,0,.08);if(edge!==0){for(let u=a0+16;u<=a1-15;u+=6.2)F(u,u+.12,w-2.05,w-.1);F(a0+16,a1-15.8,w-2.10,w-2.0)}}
+    const A=a0+7,E=a1-7;if(av){F(A,E,.10,.24,'#e7b93a');/* автобусная полоса: цвет, сплошная линия и буква «А»; у перекрёстка можно повернуть */const b0=toEnd?A:A+21,b1=toEnd?E-21:E;F(b0,b1,4.12,w-.45,'#8d5145');F(b0,b1,3.93,4.10);for(let u=toEnd?b1+2:A;u<(toEnd?E:b0)-3;u+=5)F(u,u+2.4,3.95,4.10);F(A,E,w-.42,w-.28);for(let k=0;k<2;k++){const u0=b0+(b1-b0)*(k*.5+.22),d=toEnd?1:-1,P=(u,v)=>{const a=u0+u*d,c=cen+sg*v;return ax==='x'?[a,.016,c]:[c,.016,a]},st=(p,q,r,s)=>{const A_=P(...p),B_=P(...q),C_=P(...r),D_=P(...s),up=(B_[2]-A_[2])*(C_[0]-A_[0])-(B_[0]-A_[0])*(C_[2]-A_[2]);B.quad('mark',...(up>0?[A_,B_,C_,D_]:[A_,D_,C_,B_]),'#f2f0e8',[0,0,1,1],[0,1,0])};st([0,5.05],[0,5.35],[3.4,5.98],[3.4,5.72]);st([0,6.65],[0,6.95],[3.4,6.28],[3.4,6.02]);st([1.05,5.4],[1.05,6.6],[1.5,6.5],[1.5,5.5])}}else{for(let u=A+1;u<E-3;u+=7)F(u,u+3,0,.08);if(edge!==0){for(let u=a0+16;u<=a1-15;u+=6.2)F(u,u+.12,w-2.05,w-.1);F(a0+16,a1-15.8,w-2.10,w-2.0)}}
     for(const u of[a0+.9,a1-3.9])for(let v=.35;v<w-.3;v+=1.1)F(u,u+3,v,v+.55);const su=toEnd?a1-5.2:a0+4.8;F(su,su+.42,.15,av?w-.3:w-2.1);if(av)for(const v of[2,6]){const q=toEnd?su-7:su+4.5,d=toEnd?1:-1;F(Math.min(q,q+d*2.4),Math.max(q,q+d*2.4),v-.08,v+.08);for(let k=0;k<4;k++)F(q+d*(2.4+k*.25)-(d<0?.25:0),q+d*(2.4+k*.25)+(d<0?0:.25),v-.34+k*.085,v+.34-k*.085)}};
   const av=q=>q%2===0;mk('x',x0,x1,line(j),1,av(j),true);mk('x',x0,x1,line(j+1),-1,av(j+1),false);mk('z',z0,z1,line(i),1,av(i),false);mk('z',z0,z1,line(i+1),-1,av(i+1),true);
   if(i===0)mk('z',z0,z1,line(0),-1,true,true);if(i===N-1)mk('z',z0,z1,line(N),1,true,false);if(j===0)mk('x',x0,x1,line(0),-1,true,false);if(j===N-1)mk('x',x0,x1,line(N),1,true,true);
   // фонари, деревья, лавки
-  const gap=GAPS[b.k]||[],ok=(x,z)=>!gap.some(g=>Math.abs(x-b.cx-g[0])<g[2]&&Math.abs(z-b.cz-g[1])<g[3]),kind=['TSH','BAZ','PRK','HAL','RES','SCH'].includes(b.k)?'tree':b.k==='NEO'||b.k==='SHP'||b.k==='SH2'||b.k==='DWN'?'palm':'tree2';
+  const gap=GAPS[b.k]||[],ok=(x,z)=>!gap.some(g=>Math.abs(x-b.cx-g[0])<g[2]&&Math.abs(z-b.cz-g[1])<g[3]),kind=['TSH','BAZ','PRK','HAL','RES','SCH','REG','MHL','TVT'].includes(b.k)?'tree':b.k==='NEO'||b.k==='SHP'||b.k==='SH2'||b.k==='DWN'?'palm':'tree2';
   const side=(u0,u1,f,ry,bx)=>{let n=0;for(let u=u0+9;u<u1-7;u+=7.2,n++){const[x,z]=f(u);if(!ok(x,z))continue;if(n%4===1)X.lamp(x,z,ry);else if(n%2===0){X.tree(kind,x,z,kind==='palm'?.95:.8);B.box('matte',x,.15,z,1.3,.02,1.3,'#4b3d2e',{no:'b'})}else if(r()<.3){const[p,q]=bx(u);X.in('bench',p,.15,q,1,ry+Math.PI);X.col(p,q,1.8,.6,ry,0,.9)}else if(r()<.35)X.in(r()<.5?'bin':'hyd',x,.15,z,1,ry)}};
   side(x0,x1,u=>[u,z0+.9],Math.PI,u=>[u,z0+2.9]);side(x0,x1,u=>[u,z1-.9],0,u=>[u,z1-2.9]);side(z0,z1,u=>[x0+.9,u],-Math.PI/2,u=>[x0+2.9,u]);side(z0,z1,u=>[x1-.9,u],Math.PI/2,u=>[x1-2.9,u]);
   // места для припаркованных машин вдоль узких улиц

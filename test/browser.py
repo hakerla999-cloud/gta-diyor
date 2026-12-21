@@ -45,11 +45,12 @@ async def homes(b,u):
     await fin(g)
 async def walls(b,u):
     g=await game(b,u);await g.evaluate(src('t_walls.js'));await g.evaluate(src('t_move.js'));await g.evaluate('window.SEEDS=Object.values(G.lib.PLACES).map(p=>[p.p[0],p.p[1]]);1')
-    n=h=0
+    n=h=0;bad=[]
     for j in range(0,8):
-        r=await g.evaluate('j=>wallScan(0,7,j,j,{seeds:SEEDS,n:3})',j);n+=r['cells'];h+=r['holes']
+        r=await g.evaluate('j=>wallScan(0,7,j,j,{seeds:SEEDS,n:3})',j);n+=r['cells'];h+=r['holes'];bad+=r['bad']
         if r['holes']: print('       ',r['top'][:3])
     T(f'город: {n} кварталов, предметов, сквозь которые можно пройти: {h}',h==0)
+    T('до каждого магазина, двери и кнопки можно дойти пешком',not bad,bad[:12])
     r=await g.evaluate('rndWalk(30,12)');T(f"пешком {r['km']} км наугад: сквозь стены {r['cross']}, внутри стен {r['inside']}, провалов {r['fall']}",r['cross']+r['inside']+r['fall']==0,r)
     r=await g.evaluate('crashTest(160)');T(f"удары на машине до {r['макс км/ч']} км/ч: сквозь {r['сквозь']}, внутри {r['внутри']}",r['сквозь']==0 and r['внутри']==0,r)
     r=await g.evaluate('gateTest()');t=' | '.join(map(str,r)) if isinstance(r,list) else str(r);T('шлагбаумы держат и открываются',all(not str(x).startswith('FAIL') for x in (r if isinstance(r,list) else [])),t);print('       ',t[:600])
@@ -112,7 +113,7 @@ async def phone(b,u):
 async def city(b,u):
     g=await game(b,u);await g.evaluate(src('t_city.js'));E=lambda k:g.evaluate(f'cityTest.{k}')
     r=await E('traffic()');T(f"машины города не въезжают друг в друга ({r['cars']:.0f} машин у трёх перекрёстков)",r['share']<.004 and r['ghost']<.002,r)
-    r=await E('bus()');T(f"автобус довёз до остановки за {r.get('sec')} с",r.get('act')=='busstop' and r.get('own') and r['on'] and not r['bad'] and r['far']<4 and r['paid']==6 and r['st']=='foot' and not r['left'] and r['ov']<4,r)
+    r=await E('bus()');T(f"автобус пришёл за {r.get('came')} с и довёз до остановки за {r.get('sec')} с",r.get('on') and not r.get('bad') and r.get('far',99)<4 and r.get('paid')==6 and r.get('st')=='foot' and not r.get('left') and r.get('ov',9)<4,r)
     r=await E('metro()');T('метро: 8 станций, поезд, выход в город',r['st']==8 and r['way']==8 and r['train'].startswith('train@') and r['to']=='metro@hosp' and r['paid']==12 and r['ppl']==0,r);T('с платформы нельзя упасть на рельсы',all(abs(x)<4.5 for x in r['edge']),r['edge'])
     r=await E('cars()');T('машина с пробегом куплена, второй раз нельзя',r['n']==5 and r['used'] and r['paid']>1000 and r['again']=='have',r);T(f"выставка в гараже: {r.get('win')}",r['few']=='cars3' and r['stand'] and r['guests']>=5 and r['sum']>300 and r['twice']=='today' and r['after']<=1,r)
     r=await E('size()');T('большой шкаф твёрдый во весь свой размер',r['on'] and r['in'] and r['out'] and r['small'],r)

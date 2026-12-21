@@ -4,8 +4,8 @@ export const hw=i=>i%2?ST:AV,line=i=>-H+i*P;
 export const rng=s=>()=>((s=Math.imul(s^s>>>15,s|1),s^=s+Math.imul(s^s>>>7,s|61)),((s^s>>>14)>>>0)/4294967296);
 export const hash=(a,b)=>(Math.imul(a+4096,73856093)^Math.imul(b+4096,19349663))>>>0;
 export const GRID=[
- 'RES RES TSH TSH TSH HOU HOU PLT','RES SCH TSH BAZ PRK HOU HOU PLT','RES HSP PRK HAL DWN DWN APT HOU','NEO DBI DWN BNK DWN TWR LOT DLR',
- 'NEO NEO SHP SH2 PRK MAL DWN WSH','NEO HOT DWN DWN DWN DWN TAX POS','RES YPX RES DWN STD RES FIR CST','CHL RES RES RES LO2 RES RES TRK'].map(r=>r.split(' '));
+ 'RES RES MHL TSH TSH HOU HOU PLT','PL1 SCH REG BAZ PRK HOU HOU PLT','RES HSP TVT HAL DWN PL4 APT HOU','NEO DBI DWN BNK UZB TWR LOT DLR',
+ 'NEO NEO SHP SH2 PRK MAL DWN WSH','NEO HOT PL5 DWN DWN DWN TAX POS','RES YPX RES DWN STD RES FIR CST','CHL RES PL2 RES LO2 PL3 RES TRK'].map(r=>r.split(' '));
 export const block=(i,j)=>{const x0=line(i)+hw(i),x1=line(i+1)-hw(i+1),z0=line(j)+hw(j),z1=line(j+1)-hw(j+1);return{i,j,k:GRID[j]?.[i],x0,x1,z0,z1,cx:(x0+x1)/2,cz:(z0+z1)/2,w:x1-x0,d:z1-z0}};
 export const find=k=>{for(let j=0;j<N;j++)for(let i=0;i<N;i++)if(GRID[j][i]===k)return block(i,j)};
 const at=(k,dx,dz)=>{const b=find(k);return[b.cx+dx,b.cz+dz]};
@@ -20,6 +20,8 @@ export const PLACES={
   taxi:{p:at('TAX',-24,10),i:'🚕',n:'p_taxi'},bus:{p:at('TAX',26,10),i:'🚌',n:'p_bus'},post:{p:at('POS',0,14),i:'📦',n:'p_post'},truck:{p:at('TRK',0,10),i:'🚛',n:'p_truck'},
   build:{p:at('CST',-30,40),i:'🏗️',n:'p_build'},park:{p:at('LOT',-38,0),i:'🅿️',n:'p_park'},ugp:{p:at('MAL',-30,44),i:'🅿️',n:'p_ugp'},chal:{p:at('CHL',0,44),i:'🎯',n:'p_chal'},
   mall:{p:at('MAL',12,38),i:'🛍️',n:'p_mall'},stad:{p:at('STD',0,46),i:'🏟️',n:'p_stad'},bazaar:{p:at('BAZ',0,44),i:'🕌',n:'p_bazaar'},hotel:{p:at('HOT',0,40),i:'🏨',n:'p_hotel'},
+  uzb:{p:at('UZB',0,30),i:'🏨',n:'p_uzb'},reg:{p:at('REG',0,40),i:'🕌',n:'p_reg'},mhl:{p:at('MHL',0,44),i:'🫖',n:'p_mhl'},tvt:{p:at('TVT',0,40),i:'📡',n:'p_tvt'},
+  pl1:{p:at('PL1',0,20),i:'🛍️',n:'p_pl1'},pl2:{p:at('PL2',0,20),i:'🛍️',n:'p_pl2'},pl3:{p:at('PL3',0,20),i:'🛍️',n:'p_pl3'},pl4:{p:at('PL4',0,20),i:'🛍️',n:'p_pl4'},pl5:{p:at('PL5',0,20),i:'🛍️',n:'p_pl5'},
   news:{p:at('NEO',20,33),i:'📰',n:'p_news'},neon:{p:at('NEO',0,46),i:'🌃',n:'p_neon'},plots:{p:at('PLT',-44,0),i:'🏠',n:'p_plots'},airport:{p:[790,0],i:'✈️',n:'p_airport'},beach:{p:[20,728],i:'🏖️',n:'p_beach'},
   village:{p:[-880,14],i:'🐑',n:'p_village'},mount:{p:[0,-662],i:'⛰️',n:'p_mount'},view:{p:[180,-1088],i:'🔭',n:'p_view'},highway:{p:[-628,150],i:'🛣️',n:'p_highway'}
 };

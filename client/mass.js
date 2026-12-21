@@ -25,12 +25,12 @@ const W='#f4f4f1',CIV=[
  [{sex:1,skin:2,hair:'h_bob',hairCol:0,seed:26},{top:'jacket',topCol:'#31343c',art:'suit',artCol:'#b3273a',bot:'skirt',botCol:'#23262d',shoes:'#15171a',glasses:'clear'}],
  [{skin:3,hair:'h_short',beard:1,seed:27},{top:'jacket',topCol:W,art:'zip',artCol:'#2a2c30',bot:'jeans',botCol:W,hat:'beanie',hatCol:'#25456b',shoes:'#1a1b1f'}],
  [{sex:1,skin:1,hair:'h_bun',hairCol:2,seed:28},{top:'tshirt',topCol:W,art:'logo',artCol:'#15171a',bot:'jeans',botCol:W,shoes:'#f0f0ee',bag:'#333a44'}]];
-const TOPS=['#e9e6df','#2b2f37','#7c2230','#2f5583','#3f6b4a','#c58b2c','#8f9297','#b9475a','#5d4a7d','#2f8f8a','#d98c5f','#9db4c0','#f2f2ef','#54402f','#c9b79a'],BOTS=['#38588a','#2a2d35','#5b5f66','#7a6850','#4a5038','#9a8a6d','#22252b','#6d7f94'];
+const TOPS=['#e9e6df','#2b2f37','#7c2230','#2f5583','#3f6b4a','#c58b2c','#8f9297','#b9475a','#5d4a7d','#2f8f8a','#2e7d9a','#9db4c0','#f2f2ef','#54402f','#9fb08c'],BOTS=['#38588a','#2a2d35','#5b5f66','#7a6850','#4a5038','#9a8a6d','#22252b','#6d7f94'];
 const lin=h=>{const c=new THREE.Color(h);return[c.r,c.g,c.b]},pk=h=>{const c=lin(h).map(v=>Math.round(v*255));return c[0]*65536+c[1]*256+c[2]},WT=255*65536+255*256+255,TP=TOPS.map(pk),BP=BOTS.map(pk);
 const h01=(s,k)=>{const v=Math.sin(s*12.9898+k*78.233)*43758.5453;return v-Math.floor(v)};
 /* ---------- движения: [имя, кадров, длина круга в секундах, состояние, жест, один раз] ---------- */
 const BR=Math.PI*2/1.7;
-export const AN=[['idle',16,BR*2,{}],['walk',24,.9141,{speed:1.35}],['run',16,.6412,{speed:3.4}],['phone',6,BR,{phone:1}],['pwalk',24,1.0104,{speed:1.15,phone:1}],['talk',24,BR,{},'talk'],['work',16,BR,{},'work'],['sit',12,BR*2,{},'sitidle'],['sittype',24,BR,{},'sittype'],['siteat',16,BR,{},'siteat'],['sittalk',24,BR,{},'sittalk'],['dance',12,.8976,{},'dance'],['cheer',12,.8976,{},'cheer'],['clap',8,.6283,{},'clap'],['salam',12,1.8,{},'salam',1],['wave',16,2.2,{},'wave',1],['lie',2,BR,{},'lie']];
+export const AN=[['idle',16,BR*2,{}],['walk',24,.9141,{speed:1.35}],['run',16,.6412,{speed:3.4}],['phone',6,BR,{phone:1}],['pwalk',24,1.0104,{speed:1.15,phone:1}],['talk',24,BR,{},'talk'],['work',16,BR,{},'work'],['sit',12,BR*2,{},'sitidle'],['sittype',24,BR,{},'sittype'],['siteat',16,BR,{},'siteat'],['sittalk',24,BR,{},'sittalk'],['dance',12,.8976,{},'dance'],['cheer',12,.8976,{},'cheer'],['clap',8,.6283,{},'clap'],['salam',12,1.8,{},'salam',1],['wave',16,2.2,{},'wave',1],['lie',2,BR,{},'lie'],['cross',12,BR*2,{},'cross'],['crosst',24,BR,{},'crosst']];
 export const AI={};let NR=0;AN.forEach((a,i)=>{AI[a[0]]=i;a.row=NR;NR+=a[1]});
 const V0=[0,1.35,3.4,0,1.15];
 function bakeAll(){
