@@ -84,7 +84,7 @@ export const ORDERS=[[n3('Жилой дом','Turar joy','House'),4000,6,7200],[
 export const PLP={standard:300,premium:1800,sport:1200,vip:3500,classic:900,exclusive:6000};
 export const REGS=['01','10','20','25','30','40','50','60','70','75','80','85','90','95'];
 export const today=now=>Math.floor((now+5*3600e3)/864e5);
-export const newProfile=(name='Diyor')=>({v:1,name,ava:0,look:null,fit:null,phone:null,phones:[],lap:null,cash:1500,bank:0,card:null,xp:0,jobs:{},run:null,cars:[],cur:null,gar:0,homes:[],furn:{},store:[],bag:[null,null,null,null,null,null,null],wear:['t1','b1','s1','h0','g0','p1','w0'],hist:[],camp:0,park:{},race:{},ach:[],daily:null,lic:0,st:{},coins:[],biz:{},ord:[],plot:null,lots:{},rent:{},set:{},fav:[],en:100,nid:1,born:0});
+export const newProfile=(name='Diyor')=>({v:1,name,ava:0,look:null,fit:null,phone:null,phones:[],lap:null,cash:1500,bank:0,card:null,xp:0,jobs:{},run:null,cars:[],cur:null,gar:0,homes:[],furn:{},store:[],bag:[null,null,null,null,null,null,null],wear:['t1','b1','s1','h0','g0','p1','w0'],hist:[],camp:0,park:{},race:{},ach:[],daily:null,lic:0,st:{},coins:[],biz:{},ord:[],plot:null,lots:{},rent:{},set:{},fav:[],en:100,nid:1,born:0,guns:{},story:0,jail:null});
 const pay=(p,s,n,c)=>{s=Math.round(s);if(s<0||!Number.isFinite(s))return'bad';if(p.card&&!p.card.lock&&p.bank>=s)p.bank-=s;else if(p.cash>=s)p.cash-=s;else if(p.card&&!p.card.lock&&p.bank+p.cash>=s){const r=s-p.cash;p.cash=0;p.bank-=r}else return'money';log(p,n,-s,c);return null},log=(p,n,s,c)=>{p.hist.unshift({t:c.now,n,s});if(p.hist.length>60)p.hist.length=60},earn=(p,s,n,c)=>{s=Math.round(s);p.card&&!p.card.lock?p.bank+=s:p.cash+=s;p.st.earned=(p.st.earned||0)+s;log(p,n,s,c);return s},cnt=(p,k,v=1)=>p.st[k]=(p.st[k]||0)+v,day=(p,k,v=1)=>{if(p.daily)for(const d of p.daily.l)if(DAILY[d.i][0]===k&&!d.got)d.v+=v};
 export const price=(id,base,c)=>Math.max(0,Math.round((c?.cfg?.price?.[id]??base)*(c?.cfg?.mul??1)));
 const clean=(s,n=24)=>String(s??'').replace(/[<>&"'`\\\u0000-\u001f]/g,'').trim().slice(0,n),num=(v,a,b,d=0)=>(v=+v,Number.isFinite(v)?Math.max(a,Math.min(b,v)):d),hex=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:null;
@@ -106,7 +106,27 @@ export const used=(day,c)=>{let s=(day*48271+77)%2147483647;const r=()=>(s=s*482
 export const resale=(q,c)=>Math.round(Math.min(CARS[q.model].price,price(q.model,CARS[q.model].price,c))*(q.used?.44-.16*q.dmg/100:.62-.22*q.dmg/100));
 /* баллы выставки: разные модели, тюнинг, свой номер, чистота */
 export const showPts=p=>Math.max(0,Math.round([...new Set(p.cars.map(q=>q.model))].reduce((s,m)=>s+Math.sqrt(CARS[m].price)/6,0)+p.cars.reduce((s,q)=>s+Object.values(q.tune||{}).filter(Boolean).length*3+(q.plate?4:0)-(q.dmg+(q.dirt||0)*20)/12,0)));
+/* ---------- сюжет, оружие, полиция и тюрьма ---------- */
+export const GUNS={fist:{n:n3('Кулаки','Mushtlar','Fists'),p:0,k:'melee',dmg:14,cd:.42,r:1.55},bat:{n:n3('Бита','Bita','Bat'),p:260,k:'melee',dmg:30,cd:.62,r:2.05},
+ pistol:{n:n3('Пистолет DP-9','DP-9 to‘pponcha','DP-9 pistol'),p:900,k:'gun',dmg:26,cd:.26,r:70,mag:12,sp:.012,rel:1.2,am:[24,60]},smg:{n:n3('Автомат Shamol-30','Shamol-30 avtomati','Shamol-30 SMG'),p:3800,k:'gun',dmg:13,cd:.095,r:60,mag:30,sp:.028,rel:1.7,auto:1,am:[60,120]},
+ shotgun:{n:n3('Дробовик Burgut-12','Burgut-12 miltig‘i','Burgut-12 shotgun'),p:5200,k:'gun',dmg:12,cd:.85,r:26,mag:6,sp:.07,pel:7,rel:2,am:[12,90]}};
+export const GORD=['fist','bat','pistol','smg','shotgun'];
+/* глава: название, награда, опыт, что ещё даёт */
+export const STORY=[[n3('С приездом!','Xush kelibsan!','Welcome!'),300,40],[n3('Кулаки','Mushtlar','Fists'),500,60,{bat:1}],[n3('Первый выезд','Birinchi safar','First drive'),700,70],[n3('Хвост','Ta’qib','On your tail'),900,90],[n3('Тир','Tir','Shooting range'),600,80,{pistol:48}],[n3('Склад «Кобры»','«Kobra» ombori','Cobra’s warehouse'),2500,160],[n3('Подстава','Tuzoq','The set-up'),1500,140],[n3('Последний разговор','So‘nggi suhbat','The last talk'),10000,400,{smg:120}]];
+export const JAILS=30;
+const giveGun=(p,o)=>{p.guns=p.guns||{};for(const k in o)p.guns[k]=GUNS[k].k==='melee'?1:Math.min(999,(p.guns[k]||0)+o[k])};
 const A={
+ story(p,d,c){const i=p.story||0,q=STORY[i];if(!q||(d.n|0)!==i)return'bad';if(p.jail)return'jailed';if(c.now-(p.stT||0)<15e3)return'fast';p.stT=c.now;p.story=i+1;if(q[3])giveGun(p,q[3]);p.xp+=q[2];return{sum:earn(p,q[1],q[0],c),xp:q[2]}},
+ gbuy(p,d,c){const g=GUNS[d.id];if(!g||!g.p)return'bad';p.guns=p.guns||{};if(p.guns[d.id]!==undefined)return'have';const e=pay(p,price('gun_'+d.id,g.p,c),g.n,c);if(e)return e;giveGun(p,{[d.id]:g.mag?g.mag*2:1});return{}},
+ gammo(p,d,c){const g=GUNS[d.id];if(!g?.am||p.guns?.[d.id]===undefined)return'bad';if(p.guns[d.id]>=999)return'full';const e=pay(p,price('ammo_'+d.id,g.am[1],c),n3('Патроны','O‘qlar','Ammo'),c);if(e)return e;giveGun(p,{[d.id]:g.am[0]});return{}},
+ gset(p,d){const v=p.guns?.[d.id];if(v===undefined||!GUNS[d.id].am)return'bad';p.guns[d.id]=Math.min(v,num(d.v,0,999,v)|0);return{}},
+ jail(p,d,c){if(p.jail)return'have';const s=num(d.s,1,5,1)|0,f=Math.min(60*s,p.cash+p.bank),b=Math.min(f,p.cash);p.cash-=b;p.bank-=f-b;log(p,n3('Штраф суда','Sud jarimasi','Court fine'),-f,c);if(p.guns)for(const k in p.guns)if(GUNS[k].am)p.guns[k]=p.guns[k]>>1;p.run=null;p.jail={t:c.now+s*JAILS*1e3,s,w:0};cnt(p,'jail');return{sum:f}},
+ jwork(p,d,c){const j=p.jail;if(!j)return'bad';if(c.now-j.w<3500)return'fast';j.w=c.now;j.t-=8e3;return{}},
+ jout(p,d,c){if(!p.jail)return'have';if(c.now<p.jail.t-400)return'early';p.jail=null;return{}},
+ bail(p,d,c){if(!p.jail)return'bad';const e=pay(p,price('bail',200,c)*p.jail.s,n3('Залог','Garov','Bail'),c);if(e)return e;p.jail=null;return{}},
+ jesc(p,d,c){if(!p.jail)return'bad';p.jail=null;cnt(p,'jesc');return{}},
+ ko(p,d,c){const f=Math.min(150,Math.floor((p.cash+p.bank)*.1)),b=Math.min(f,p.cash);p.cash-=b;p.bank-=f-b;if(f)log(p,n3('Лечение в больнице','Shifoxonada davolash','Hospital care'),-f,c);p.en=Math.max(p.en,60);return{sum:f}},
+ rob(p,d,c){if(p.jail)return'jailed';if(c.now-(p.robT||0)<3e5)return'no';p.robT=c.now;const s=120+Math.round((c.rnd?.()??Math.random())*180);p.cash+=s;log(p,n3('Касса магазина','Do‘kon kassasi','Shop till'),s,c);return{sum:s}},
  look(p,d){const l=d.look||{},f=d.fit||{};p.look={sex:l.sex?1:0,old:l.old?1:0,skin:num(l.skin,0,7),hair:clean(l.hair,10),hairCol:num(l.hairCol,0,9),eye:num(l.eye,0,4),beard:num(l.beard,0,2),h:num(l.h,.9,1.1,1),seed:num(l.seed,1,1e6,7)|0};if(!p.fit){const o={};for(const w of p.wear)Object.assign(o,WEAR[w][3]);p.fit=o}if(d.ava!=null)p.ava=num(d.ava,0,11)|0;return{}},
  hair(p,d,c){const L=p.look||{};const e=pay(p,price('hair',45,c),n3('Парикмахерская','Sartaroshxona','Barber'),c);if(e)return e;p.look={...L,hair:clean(d.hair,10),hairCol:num(d.hairCol,0,9),beard:L.sex?0:num(d.beard,0,2)};return{}},
  uzroom(p,d,c){const lux=d.k==='lux',e=pay(p,price(lux?'uz_lux':'uz_std',lux?520:180,c),n3('Гостиница «Узбекистан»','«O‘zbekiston» mehmonxonasi','Hotel Uzbekistan'),c);if(e)return e;const R=()=>c.rnd?.()??Math.random(),f=lux?16+(R()*3|0):6+(R()*10|0);p.uzr={n:f*100+1+(R()*6|0),t:c.now+144e4};p.en=100;return{n:p.uzr.n}},

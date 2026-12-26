@@ -48,6 +48,6 @@ export class Crowd{
   /* с кем можно поговорить */
   near(x,z,y,r){let b=null;for(const q of this.all()){if(q.n&&(q.n.uni||q.n.mute)||Math.abs(q.y-y)>1.4)continue;const d=Math.hypot(q.x-x,q.z-z);if(d<r){r=d;b=q}}return b}
   act(w,n){if(w?.h){w.h.anim.act=n;w.h.anim.actT=0}else if(w)w.act={n,t:{salam:1.75,wave:2.15,clap:2.4,cheer:2.6}[n]||2}}
-  draw(T){const m=this.m;m.begin(T);if(!this.lay)for(const p of this.w)m.put(p);for(const p of this.s)m.put(p);for(const p of this.g)m.put(p);m.end()}
+  draw(T){const m=this.m;m.begin(T);if(!this.lay)for(const p of this.w)m.put(p);for(const p of this.s)m.put(p);for(const p of this.g)m.put(p);for(const p of this.G.action?.e||[])if(!p.hid)m.put(p);m.end()}
   clear(){this.w=[];this.full=0}
 }

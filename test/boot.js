@@ -1,7 +1,7 @@
 // helper for screenshots: starts solo play with a rich test profile
 window.T={
  wait:ms=>new Promise(r=>setTimeout(r,ms)),
- async start(o={}){const p=JSON.parse(localStorage.getItem('gta.solo')||'null');G.ui.solo();await T.wait(900);for(let i=0;i<4&&G.mode!=='play';i++){document.querySelector('.win [data-a="ok"]')?.click();await T.wait(1500)}while(G.mode!=='play')await T.wait(300);Object.assign(G.p,o.p||{});if(o.cash)G.p.cash=o.cash;G.p.st.seen=1;await T.wait(400);G.ui.closeAll();G.cfg.hints=0;G.ui.$('#hint')?.classList.add('hid');G.hourF=o.h??13;G.wxF=o.wx||'clear';return 1},
+ async start(o={}){const p=JSON.parse(localStorage.getItem('gta.solo')||'null');G.ui.solo();await T.wait(900);for(let i=0;i<4&&G.mode!=='play';i++){document.querySelector('.win [data-a="ok"]')?.click();await T.wait(1500)}while(G.mode!=='play')await T.wait(300);for(let i=0;i<60&&(G.story?.on||i<3);i++){document.querySelector('#cine button')?.click();await T.wait(150)}Object.assign(G.p,o.p||{});if(o.cash)G.p.cash=o.cash;G.p.st.seen=1;await T.wait(400);G.ui.closeAll();G.cfg.hints=0;G.ui.$('#hint')?.classList.add('hid');G.hourF=o.h??13;G.wxF=o.wx||'clear';return 1},
  async car(m='lochin',col){G.p.gar=6;const r=await G.act('cbuy',{m,col:col||'#19b5bd'});const c=G.p.cars.find(c=>c.id===r.id);const s=G.roadSpot(G.P.x,G.P.z,5);const e=G.spawnCar(c,s[1],0,s[2],s[3]);T.e=e;return e},
  async drive(g,sec,s=0,b=0){const I=G.input,n=Date.now()+sec*1000;I.gas=g;I.brk=b;I.st=s;while(Date.now()<n)await T.wait(60);I.gas=I.brk=I.st=0},
  // fast simulation without drawing: the same code as in the game, 60 steps a second

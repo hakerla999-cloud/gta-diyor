@@ -62,6 +62,10 @@ async def life(b,u):
             if l.startswith('—'): print('       ',l)
             else: T(l[5:],l.startswith('ok'),l)
     await fin(g)
+async def story(b,u):
+    g=await game(b,u);await g.evaluate(src('t_story.js'));r=await g.evaluate('fightTest()')
+    T('рукопашная: бандит бьёт, игрок побеждает',r['fist'],r);T('пистолет: патроны тратятся, цель падает',r['gun'],r);T('розыск: приходят полицейские и машины',r['cops']>0 and r['cars']>0,r);T('арест и тюрьма, выход по сроку',r['jail'] and r['free'],r);T('скрылся: звёзды гаснут',r['lost'],r)
+    r=await g.evaluate('storyTest()');T(f"сюжет: все 8 глав пройдены за {r['sec']} с",r['i']==8 and not r['jail'],r);T('второй герой',r['hero']==1,r);await fin(g)
 async def buttons(b,u):
     g=await game(b,u);await g.evaluate(src('t_ui.js'))
     await g.evaluate("(async()=>{G.p.gar=6;for(const m of['mahalla','lochin','chaqmoq'])await G.act('cbuy',{m});G.p.cash=900000;await G.act('bopen',{});await G.act('dep',{s:400000});G.p.lap='l1';G.p.homes=['a1','h1'];G.p.furn={a1:[],h1:[]};G.p.bag=['water','book','kit','can','apple',null,null];G.p.store=['cola','f:bed'];G.p.biz={shop:{l:1,w:1,t:Date.now()-5e6},constr:{l:1,w:1,t:Date.now()-5e6}};G.p.park={1:3,2:2};G.p.lic=1;G.callCar(G.p.cars[1].id);G.p.fav=[{x:0,z:0,n:'Дом'}];return 1})()")
@@ -107,7 +111,7 @@ async def phone(b,u):
     await g.evaluate("(async()=>{const s=G.roadSpot(0,560,5);T.e.V.x=s[1];T.e.V.z=s[2];T.e.V.ry=s[3];G.P.x=s[1]+2;G.P.z=s[2];G.enterCar(T.e,1);await T.wait(900);G.ui.closeAll();G.ui.mode();T.live();return 1})()")
     a=await g.evaluate('T.pos()');x,y=await mid('#t_gas');wx,wy=await mid('#whl');await touch('touchStart',(x,y));await run(5);c=await g.evaluate('T.pos()');await touch('touchStart',(x,y),(wx,wy-50));await touch('touchMove',(x,y),(wx+50,wy));await run(1);st=await g.evaluate('G.V.st||G.V.in.s');await touch('touchEnd')
     d=((a[0]-c[0])**2+(a[2]-c[2])**2)**.5;T(f'педаль газа пальцем: проехал {d:.1f} м',d>3,[a,c]);T('руль крутится вторым пальцем',abs(st or 0)>.05,st)
-    x,y=await mid('#qb button');await touch('touchStart',(x,y));await touch('touchEnd');await run(.5);T('телефон открывается касанием',await g.evaluate("!!document.querySelector('.phone')"))
+    x,y=await mid('#qb [data-a="q:phone"]');await touch('touchStart',(x,y));await touch('touchEnd');await run(.5);T('телефон открывается касанием',await g.evaluate("!!document.querySelector('.phone')"))
     r=await g.evaluate("(async()=>{const w=T.wait;G.ui.phone(null,1);G.ui.closeAll();G.exitCar(1);await G.act('hbuy',{id:'h3'},1);G.build.house('h3');await w(700);G.build.toggle();await w(400);document.querySelector('#bld [data-a=\"i:sofa\"]').click();await w(300);G.build.aim(innerWidth/2,innerHeight*.35);await w(300);const on=e=>{const r=e.getBoundingClientRect(),q=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);return r.top>=0&&r.right<=innerWidth&&(q===e||e.contains(q))};const B=[...document.querySelectorAll('#bld .br .btn'),...['#joy','#t_jump','#t_dn'].map(q=>document.querySelector(q))],bad=B.filter(e=>!on(e)).map(e=>e.id||e.dataset.a);document.querySelector('#bld [data-a=\"bg\"]').click();const m=G.build.gh.m;G.build.toggle();G.build.leave(1);return{n:B.length,bad,m}})()");T('стройка на телефоне: все кнопки под пальцем, размер меняется',r['n']>=12 and not r['bad'] and r['m']==1.1,r)
     await fin(g)
 async def city(b,u):
@@ -120,7 +124,7 @@ async def city(b,u):
     r=await E('bag()');T('рюкзак раскладывается по порядку',r['ok'] and r['n']==r['after'] and r['len']==7 and r['head'],r)
     r=await E('way()');T(f"навигатор: путь {r['a']} м, другой {r['b']} м",r['alt'] and r['b']>r['a'] and r['back']==r['a'],r)
     await fin(g)
-SU={'city':('Живой город: дороги, автобус, метро, выставка',city),'jobs':('Профессии',jobs),'life':('Банк, права, кино, стройка, творческий режим',life),'walls':('Стены и шлагбаумы',walls),'parking':('Парковка и гонки',parking),'homes':('Дома',homes),'buttons':('Все экраны и кнопки',buttons),'online':('Онлайн с тремя игроками',online),'phone':('Экран телефона',phone)}
+SU={'story':('Сюжет, драка, оружие, полиция, тюрьма',story),'city':('Живой город: дороги, автобус, метро, выставка',city),'jobs':('Профессии',jobs),'life':('Банк, права, кино, стройка, творческий режим',life),'walls':('Стены и шлагбаумы',walls),'parking':('Парковка и гонки',parking),'homes':('Дома',homes),'buttons':('Все экраны и кнопки',buttons),'online':('Онлайн с тремя игроками',online),'phone':('Экран телефона',phone)}
 async def main(w):
     srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=R+'/public'));threading.Thread(target=srv.serve_forever,daemon=True).start();u=f'http://127.0.0.1:{srv.server_port}/index.html'
     async with async_playwright() as p:
