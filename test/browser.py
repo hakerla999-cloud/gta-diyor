@@ -16,7 +16,7 @@ def T(n,c,x=''):
 async def game(b,base,q=0,w=640,h=360,mobile=False,start=900000,p='{}'):
     c=await b.new_context(viewport={'width':w,'height':h},has_touch=mobile,is_mobile=mobile);g=await c.new_page();g.errs=[]
     g.on('pageerror',lambda e:g.errs.append(str(e)[:200]));g.on('console',lambda m:m.type=='error' and not any(k in m.text for k in('ERR_','WebSocket connection')) and g.errs.append(m.text[:200]))
-    await c.add_init_script("if(!localStorage.getItem('gta.cfg'))localStorage.setItem('gta.cfg',JSON.stringify({q:%d,auto_t:0,res:.6}))"%q)
+    await c.add_init_script("if(!localStorage.getItem('gta.cfg'))localStorage.setItem('gta.cfg',JSON.stringify({q:%d,gv:2,auto_t:0,res:.6}))"%q)
     await g.goto(base)
     for _ in range(900):
         if await g.evaluate('window.ready||0'): break

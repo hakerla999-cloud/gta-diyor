@@ -10,7 +10,7 @@ async def main(q,w,h,o,f,mobile=None):
             if seen[k]==1: print('ERR',str(e)[:500],'|',(e.stack or '')[:500])
         g.on('pageerror',er);g.on('console',lambda m:m.type in('error','warning') and not any(k in m.text for k in('GPU stall','willReadFreq','favicon','404','Automatic fallback')) and print(m.type.upper(),m.text[:400]))
         base=os.environ.get('BASE','http://localhost:8200/')
-        await c.add_init_script("if(!localStorage.getItem('gta.cfg'))localStorage.setItem('gta.cfg',JSON.stringify({q:%d,auto_t:0,res:%s}))"%(q,os.environ.get('RES','1')))
+        await c.add_init_script("if(!localStorage.getItem('gta.cfg'))localStorage.setItem('gta.cfg',JSON.stringify({q:%d,gv:2,auto_t:0,res:%s}))"%(q,os.environ.get('RES','1')))
         await g.goto(base+'index.html');await g.wait_for_function('window.ready',timeout=240000)
         r=await g.evaluate('window.ready')
         if r!=1: print('READY',str(r)[:1500])

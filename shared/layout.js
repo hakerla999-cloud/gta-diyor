@@ -14,7 +14,7 @@ export const PLACES={
   spawn:{p:at('SHP',0,46)},
   bank:{p:at('BNK',0,36),i:'🏦',n:'p_bank'},clothes:{p:at('SHP',-26,33),i:'👕',n:'p_clothes'},electro:{p:at('SHP',24,33),i:'📱',n:'p_electro'},
   market:{p:at('SH2',-27,33),i:'🛒',n:'p_market'},furn:{p:at('SH2',5,33),i:'🛋️',n:'p_furn'},cafe:{p:at('SH2',35,33),i:'🍲',n:'p_cafe'},
-  dealer:{p:at('DLR',0,12),i:'🚘',n:'p_dealer'},tuning:{p:at('WSH',-18,24),i:'🔧',n:'p_tuning'},fuel:{p:at('WSH',30,20),i:'⛽',n:'p_fuel'},
+  dealer:{p:at('DLR',0,12),i:'🚘',n:'p_dealer'},evs:{p:at('POS',0,-49.5),i:'🔋',n:'p_evs'},tuning:{p:at('WSH',-18,24),i:'🔧',n:'p_tuning'},fuel:{p:at('WSH',30,20),i:'⛽',n:'p_fuel'},
   ypx:{p:at('YPX',0,20),i:'🚓',n:'p_ypx'},dbi:{p:at('DBI',0,22),i:'🕵️',n:'p_dbi'},hall:{p:at('HAL',0,10),i:'🏛️',n:'p_hall'},hosp:{p:at('HSP',0,20),i:'🏥',n:'p_hosp'},
   fire:{p:at('FIR',0,22),i:'🚒',n:'p_fire'},tower:{p:at('TWR',0,26),i:'🏢',n:'p_tower'},apt:{p:at('APT',0,22),i:'🏙️',n:'p_apt'},school:{p:at('SCH',0,16),i:'🎓',n:'p_school'},
   taxi:{p:at('TAX',-24,10),i:'🚕',n:'p_taxi'},bus:{p:at('TAX',26,10),i:'🚌',n:'p_bus'},post:{p:at('POS',0,14),i:'📦',n:'p_post'},truck:{p:at('TRK',0,10),i:'🚛',n:'p_truck'},

@@ -8,7 +8,7 @@ async def main():
     ok=lambda n,c,x='':print(('  ok   ' if c else '  FAIL ')+n,'' if c else x)
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
-        c=await b.new_context(viewport={'width':640,'height':360});await c.add_init_script("if(!localStorage.getItem('gta.cfg'))localStorage.setItem('gta.cfg',JSON.stringify({q:0,auto_t:0,res:.5}))")
+        c=await b.new_context(viewport={'width':640,'height':360});await c.add_init_script("if(!localStorage.getItem('gta.cfg'))localStorage.setItem('gta.cfg',JSON.stringify({q:0,gv:2,auto_t:0,res:.5}))")
         g=await c.new_page();U='http://127.0.0.1:8310/'
         async def rdy():
             for i in range(600):

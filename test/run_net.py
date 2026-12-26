@@ -25,7 +25,7 @@ async def main(o,f):
             c=await b.new_context(viewport={'width':W,'height':H},has_touch=m,is_mobile=m,user_agent='Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/130 Mobile Safari/537.36' if m else None)
             g=await c.new_page();g.on('pageerror',lambda e:print(k,'ERR',str(e)[:400],'|',(e.stack or '')[:400]))
             g.on('console',lambda m:m.type in('error','warning') and not any(q in m.text for q in('GPU stall','willReadFreq','favicon','404','Automatic fallback')) and print(k,m.type.upper(),m.text[:400]))
-            if k!='adm': await c.add_init_script("if(!localStorage.getItem('gta.cfg'))localStorage.setItem('gta.cfg',JSON.stringify({q:%s,auto_t:0,res:%s}))"%(os.environ.get('Q','0'),os.environ.get('RES','1')))
+            if k!='adm': await c.add_init_script("if(!localStorage.getItem('gta.cfg'))localStorage.setItem('gta.cfg',JSON.stringify({q:%s,gv:2,auto_t:0,res:%s}))"%(os.environ.get('Q','0'),os.environ.get('RES','1')))
             await g.goto(BASE+('admin' if k=='adm' else ''));P[k]=g
             if k!='adm':
                 r=await ready(g)
