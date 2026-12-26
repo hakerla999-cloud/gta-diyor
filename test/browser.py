@@ -15,7 +15,7 @@ def T(n,c,x=''):
     else: bad+=1;print('  FAIL ',n,str(x)[:400],flush=True)
 async def game(b,base,q=0,w=640,h=360,mobile=False,start=900000,p='{}'):
     c=await b.new_context(viewport={'width':w,'height':h},has_touch=mobile,is_mobile=mobile);g=await c.new_page();g.errs=[]
-    g.on('pageerror',lambda e:g.errs.append(str(e)[:200]));g.on('console',lambda m:m.type=='error' and not any(k in m.text for k in('ERR_','WebSocket connection')) and g.errs.append(m.text[:200]))
+    g.on('pageerror',lambda e:'is sandboxed' in str(e) or g.errs.append(str(e)[:200]));g.on('console',lambda m:m.type=='error' and not any(k in m.text for k in('ERR_','WebSocket connection','is sandboxed')) and g.errs.append(m.text[:200]))
     await c.add_init_script("if(!localStorage.getItem('gta.cfg'))localStorage.setItem('gta.cfg',JSON.stringify({q:%d,gv:2,auto_t:0,res:.6}))"%q)
     await g.goto(base)
     for _ in range(900):
@@ -87,15 +87,15 @@ async def online(b,u):
         for g in(a,c): await g.evaluate(src('n1.js'))
         r=await a.evaluate("N.reg('Aziz')");T('регистрация: аккаунт и код восстановления',r['me']=='Aziz' and len(r['code'])>15,r);await c.evaluate("N.reg('Bek')")
         T('игроки видят друг друга',await a.evaluate("N.until(()=>[...G.net.pl.values()].some(q=>q.n==='Bek'))"))
-        ow=await game(b,U,start=0);await ow.evaluate(src('n1.js'));r=await ow.evaluate("(async()=>{await N.until(()=>G.net.ok);const r=await G.net.auth_('own',{n:'Diyor',p:'Egasi2026x',key:'owner-key-123'});G.ui.enter(r.p);await N.until(()=>/персонаж/i.test(N.q('.win h2')?.textContent||''));await N.w(300);N.click('ok');await N.until(()=>/смартфон/i.test(N.q('.win h2')?.textContent||''));N.click('ok');await N.until(()=>N.q('.win [data-a=\"go:ca\"]'));N.click('go:ca');await N.until(()=>G.mode==='play',60000);G.norender=1;return G.net.role})()");T('владелец создан по ключу',r==5,r)
+        ow=await game(b,U,start=0);await ow.evaluate(src('n1.js'));r=await ow.evaluate("(async()=>{await N.until(()=>G.net.ok);const r=await G.net.auth_('own',{n:'Diyor',p:'Egasi2026x',key:'owner-key-123'});G.ui.enter(r.p);await N.until(()=>/персонаж/i.test(N.q('.win h2')?.textContent||''));await N.w(300);N.click('ok');await N.until(()=>/смартфон/i.test(N.q('.win h2')?.textContent||''));N.click('ok');await N.until(()=>N.q('.win [data-a=\"go:ca\"]'));N.click('go:ca');await N.until(()=>G.mode==='play',60000);await N.until(()=>N.q('.win [data-a=gg]'));N.click('gg');G.norender=1;return G.net.role})()");T('владелец создан по ключу',r==5,r)
         r=await ow.evaluate("G.net.call('adm',{a:'give',id:'Aziz',k:'cash',v:200000})");T('админ выдал деньги',r.get('ok')==1,r);r=await c.evaluate("G.net.call('adm',{a:'give',id:'Bek',k:'cash',v:200000})");T('обычному игроку панель закрыта','err' in r,r)
-        r=await a.evaluate("(async()=>{await N.w(300);const r=await G.act('cbuy',{m:'lochin',col:'#b3261e'});await G.act('bopen',{});await G.act('dep',{s:5000});await N.w(900);G.ui.closeAll();G.callCar(G.p.cars[0].id);const e=[...G.autos.values()].find(x=>x.kind==='own');const s=G.roadSpot(0,560,5);G.tp(e.V.x+3,e.V.z);G.enterCar(e,1);G.tp(s[1],s[2],s[3]);await N.w(900);return[r.ok,!!G.V]})()");T('машина куплена, за рулём',r==[1,True],r)
+        r=await a.evaluate("(async()=>{await N.w(300);const r=await G.act('cbuy',{m:'lochin',col:'#b3261e'});await G.act('bopen',{});await G.act('dep',{s:5000});await N.w(900);G.ui.closeAll();G.callCar(G.p.cars.find(c=>c.model==='lochin').id);const e=[...G.autos.values()].find(x=>x.kind==='own'&&x.car.model==='lochin');const s=G.roadSpot(0,560,5);G.tp(e.V.x+3,e.V.z);G.enterCar(e,1);G.tp(s[1],s[2],s[3]);await N.w(900);return[r.ok,!!G.V]})()");T('машина куплена, за рулём',r==[1,True],r)
         r=await c.evaluate("(async()=>{const e=await N.until(()=>[...G.autos.values()].find(e=>e.net&&e.car.model==='lochin'&&Math.hypot(e.x,e.z-560)<60));if(!e)return'нет машины';G.tp(e.x+2.4,e.z+2.4);await N.w(1200);G.ui.closeAll();await T.key('KeyF');await N.w(900);return[!!G.pass,e.car.plate?.t??null]})()");T('друг сел пассажиром',r[0] is True,r)
         z0=await a.evaluate('(G.ui.closeAll(),T.pos()[2])');await a.evaluate('T.go(7,.8)');await c.evaluate('N.w(900)');r=[await a.evaluate('T.pos()'),await c.evaluate('T.pos()')];T('пассажир едет вместе с водителем',abs(r[0][2]-z0)>30 and abs(r[0][0]-r[1][0])+abs(r[0][2]-r[1][2])<4,r)
         r=await a.evaluate("(async()=>{await T.go(5,0,0,1);G.exitCar(1);const r=await G.net.call('quest',{a:'new',n:'Гонка к банку',x:0,z:0,s:500});return r.l?.length??r.err})()");T('игрок создал задание с наградой',r==1,r)
         r=await c.evaluate("(async()=>{if(G.pass)await T.key('KeyF');await N.w(300);const l=(await G.net.call('quest',{a:'list'})).l,m=G.p.cash+G.p.bank;const j=await G.net.call('quest',{a:'join',k:l[0].k});G.tp(2,2);await N.w(400);G.net.pos?.(1);await N.w(300);const d=await G.net.call('quest',{a:'done',k:l[0].k});await N.w(300);return[j.err||1,d.err||1,G.p.cash+G.p.bank-m]})()");T('другой игрок выполнил задание и получил награду',r==[1,1,500],r)
         S.terminate();S.wait();await asyncio.sleep(2);T('сервер выключен: игра честно это показывает',await a.evaluate("!G.net.ok&&!!N.q('#netb')"));S=subprocess.Popen(['node','server/server.js'],cwd=R,env={**os.environ,'PORT':P,'DATA_DIR':D,'TEST':'1','SECRET':'t','OWNER_KEY':'owner-key-123'},stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-        T('сервер включён: игрок вернулся сам, машина на месте',await a.evaluate("N.until(()=>G.net.ok&&G.net.inn&&G.p.cars.length===1,30000)"))
+        T('сервер включён: игрок вернулся сам, машина на месте',await a.evaluate("N.until(()=>G.net.ok&&G.net.inn&&G.p.cars.length===2,30000)"))
         for n,g in(('a',a),('b',c),('o',ow)): T('ошибок в браузере нет: '+n,not g.errs,g.errs[:3]);await g.context.close()
     finally: S.terminate();S.wait()
 async def phone(b,u):
@@ -126,7 +126,24 @@ async def city(b,u):
     r=await E('bag()');T('рюкзак раскладывается по порядку',r['ok'] and r['n']==r['after'] and r['len']==7 and r['head'],r)
     r=await E('way()');T(f"навигатор: путь {r['a']} м, другой {r['b']} м",r['alt'] and r['b']>r['a'] and r['back']==r['a'],r)
     await fin(g)
-SU={'enter':('Вход в игру и слабый ноутбук',enter),'story':('Сюжет, драка, оружие, полиция, тюрьма',story),'city':('Живой город: дороги, автобус, метро, выставка',city),'jobs':('Профессии',jobs),'life':('Банк, права, кино, стройка, творческий режим',life),'walls':('Стены и шлагбаумы',walls),'parking':('Парковка и гонки',parking),'homes':('Дома',homes),'buttons':('Все экраны и кнопки',buttons),'online':('Онлайн с тремя игроками',online),'phone':('Экран телефона',phone)}
+async def pc(b,u):
+    import shutil
+    for w,h,m in((1280,720,False),(800,360,True)):
+        g=await game(b,u,w=w,h=h,mobile=m);await g.evaluate(src('t_os.js'));r=await g.evaluate('osTest()');T(f'DIOR OS, код, заказ, браузер, часы, 15 игр: {w}x{h}',not r['bad'],r);await fin(g)
+    g=await game(b,u);await g.evaluate(src('t_salon.js'));r=await g.evaluate('salonTest()');T('два автосалона',not r['bad'],r);await fin(g)
+    D='/tmp/gta-test-pc';shutil.rmtree(D,ignore_errors=True);P='8398';S=subprocess.Popen(['node','server/server.js'],cwd=R,env={**os.environ,'PORT':P,'DATA_DIR':D,'TEST':'1','SECRET':'t'},stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1.2)
+    try:
+        g=await game(b,f'http://127.0.0.1:{P}/',start=0,w=1280,h=720);await g.evaluate(src('n1.js'));await g.evaluate("N.reg('Kompik')");await g.evaluate('T.wait(800)')
+        r=await g.evaluate('({h:G.p.homes,c:G.p.cars.length,m:G.p.cash})');T('на сервере: дом, машина и 2500 DIOR$',r=={'h':['a1'],'c':1,'m':2500},r)
+        r=await g.evaluate("""(async()=>{const q=x=>document.querySelector(x),U=async f=>{for(let i=0;i<120;i++){if(f())return 1;await T.wait(100)}return 0};G.phone.laptop('code',1);await U(()=>q('.ideh'));q('[data-a="t:game"]').click();await U(()=>q('.ide textarea'));const t=q('.ide textarea');t.value=t.value.replace('</body>','<script>fetch("/api/status").then(()=>console.log("УТЕЧКА"),()=>console.log("закрыто"));try{parent.G.p.cash=1e9}catch(e){console.log("нет доступа")}<'+'/script></body>');t.dispatchEvent(new Event('input'));await U(()=>/закрыто/.test(q('.con').textContent));const c=q('.con').textContent;q('[data-a="sa"]').click();await U(()=>G.p.os.pr[0]?.f['index.html'].includes('УТЕЧКА'));G.phone.close();return{c,n:G.p.os.pr.length,m:G.p.cash}})()""");T('на сервере: код сайта работает, но не достаёт игру и сеть','закрыто' in r['c'] and 'нет доступа' in r['c'] and '› УТЕЧКА' not in r['c'] and r['m']==2500 and r['n']==1,r)
+        await g.reload()
+        for _ in range(600):
+            if await g.evaluate('window.ready||0'): break
+            await asyncio.sleep(.2)
+        await g.evaluate(src('boot.js'));await g.evaluate(src('n1.js'));r=await g.evaluate("(async()=>{N.click('cont');await N.until(()=>N.q('.win [data-a^=\"go:\"]')||G.mode==='play');const b=N.q('.win [data-a^=\"go:\"]');b?.click();await N.until(()=>G.mode==='play',60000);await N.w(900);return{n:G.p.os.pr.length,g:!!N.q('.win [data-a=\"gg\"]'),m:G.p.cash,c:G.p.cars.length}})()");T('после перезагрузки: сайт и машина на месте, подарок не повторяется',r=={'n':1,'g':False,'m':2500,'c':1},r)
+        e=[x for x in g.errs if 'Content Security Policy' not in x];T('ошибок в браузере нет',not e,e[:3]);await g.context.close()
+    finally: S.terminate();S.wait()
+SU={'pc':('Компьютер, часы, мини-игры, автосалоны',pc),'enter':('Вход в игру и слабый ноутбук',enter),'story':('Сюжет, драка, оружие, полиция, тюрьма',story),'city':('Живой город: дороги, автобус, метро, выставка',city),'jobs':('Профессии',jobs),'life':('Банк, права, кино, стройка, творческий режим',life),'walls':('Стены и шлагбаумы',walls),'parking':('Парковка и гонки',parking),'homes':('Дома',homes),'buttons':('Все экраны и кнопки',buttons),'online':('Онлайн с тремя игроками',online),'phone':('Экран телефона',phone)}
 async def main(w):
     srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=R+'/public'));threading.Thread(target=srv.serve_forever,daemon=True).start();u=f'http://127.0.0.1:{srv.server_port}/index.html'
     async with async_playwright() as p:
