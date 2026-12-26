@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import{Batch,merged}from'./geo.js';
 import{P,N,H,AV,ST,SW,hw,line,block,rng,hash,nodes,edges,MROAD,WID,PLOTS,METRO}from'../shared/layout.js';
-import{BLOCK,outer,metro}from'./blocks.js';
+import{BLOCK,outer,metro,infill,infillRects}from'./blocks.js';
 import{PREF,prefGeo,prefBoxes}from'./prefabs.js';
 import{U}from'./tex.js';
 const LK=i=>i===2||i===4||i===6;
@@ -93,7 +93,7 @@ export class World{
   key(x,z){return[Math.floor((x+H)/P),Math.floor((z+H)/P)]}
   build(i,j){const k=i+','+j;let c=this.cells.get(k);if(c)return c;c={i,j,k,ins:{},g:new THREE.Group(),n:new THREE.Group(),first:!this.done?.has(k),meshes:[],x:line(i)+P/2,z:line(j)+P/2};(this.done||(this.done=new Set())).add(k);this.cells.set(k,c);
     const B=new Batch(this.M),I=new Batch(this.M.inside),X=new Ctx(this,c,B,I,rng(hash(i,j)+9));if(c.first){B.rec=[];I.rec=[]}
-    if(i>=0&&i<N&&j>=0&&j<N){const b=block(i,j);cityGround(X,b);(BLOCK[b.k]||BLOCK.RES)(X,b)}else outer(X,i,j);
+    if(i>=0&&i<N&&j>=0&&j<N){const b=block(i,j);cityGround(X,b);X.no=infillRects(b.k).map(q=>[q[0]+b.cx,q[1]+b.cz,q[2],q[3]]);(BLOCK[b.k]||BLOCK.RES)(X,b);const no=X.no;X.no=null;infill(X,b);X.no=no}else outer(X,i,j);
     for(const t of this.tl)if(Math.floor((t.x+H)/P)===i&&Math.floor((t.z+H)/P)===j){X.in('tl',t.x,this.base(t.x,t.z),t.z,1,t.ry);if(c.first)this.addCol(t.x,t.z,.3,.3,0,0,5)}
     if(c.first){this.solidify(B.rec.concat(I.rec));B.rec=I.rec=null}B.build(c.g);I.build(c.n,{shadow:false});const o=new THREE.Object3D();for(const t in c.ins){const a=c.ins[t],n=a.length/5,p=this.PR[t];for(const m in p){const im=new THREE.InstancedMesh(p[m],this.M[m],n);for(let q=0;q<n;q++){o.position.set(a[q*5],a[q*5+1],a[q*5+2]);o.rotation.set(0,a[q*5+4],0);o.scale.setScalar(a[q*5+3]);o.updateMatrix();im.setMatrixAt(q,o.matrix)}im.castShadow=!['lamp','glass'].includes(m);im.receiveShadow=true;im.computeBoundingSphere();im.matrixAutoUpdate=false;c.g.add(im)}}
     this.scene.add(c.g,c.n);c.n.visible=false;this.farShow(k,false);this.onCell?.(c,true);return c}
@@ -112,7 +112,8 @@ export function rayBox(o,d,c,max){const dx=o.x-c.x,dz=o.z-c.z,a=dx*c.c-dz*c.s,b=
 /* инструменты строителя: рисует и сразу ставит твёрдую стену */
 export class Ctx{
   constructor(W,cell,B,I,r){Object.assign(this,{W,cell,B,I,r,f:cell.first})}
-  in(k,x,y,z,s,ry){this.W.inst(this.cell,k,x,y,z,s,ry)}
+  out(x,z){for(const q of this.no||[])if(Math.abs(x-q[0])<q[2]&&Math.abs(z-q[1])<q[3])return true}
+  in(k,x,y,z,s,ry){if(this.no&&this.out(x,z))return;this.W.inst(this.cell,k,x,y,z,s,ry)}
   col(x,z,w,d,ry,y0,y1,o){if(this.f)return this.W.addCol(x,z,w,d,ry,y0,y1,o)}
   solid(k,x,y,z,w,h,d,c,o={}){this.B.box(k,x,y,z,w,h,d,c,o);this.col(x,z,w,d,o.ry||0,y,y+h,o.co)}
   far(x,y,z,w,h,d,ry,c){if(this.f)this.W.farBox(this.cell.k,x,y,z,w,h,d,ry,c)}
@@ -122,7 +123,7 @@ export class Ctx{
   /* комната, которую наполняет fn (можно по частям: function*) */
   room(x,z,R,fn,o={}){const c=this.cell,L=c.rooms||(c.rooms=[]);L.push({...o,x,z,R,fn,k:(c.k??'')+':'+L.length,seed:hash(x*10|0,z*10|0)+3})}
   light(x,y,z,c='#ffe2b8',p=14,o={}){this.W.lights.push({x,y,z,c,p,cell:this.cell,...o})}
-  tree(k,x,z,s=1,y){this.in(k,x,y??this.W.base(x,z),z,s*(.85+this.r()*.35),this.r()*6.3);this.col(x,z,.5,.5,0,0,4)}
+  tree(k,x,z,s=1,y){if(this.no&&this.out(x,z)){this.r();this.r();return}this.in(k,x,y??this.W.base(x,z),z,s*(.85+this.r()*.35),this.r()*6.3);this.col(x,z,.5,.5,0,0,4)}
   lamp(x,z,ry){const y=this.W.base(x,z);this.in('lamp',x,y,z,1,ry);this.col(x,z,.25,.25,0,0,7);this.light(x+Math.sin(ry)*1.75,y+4.9,z+Math.cos(ry)*1.75,'#ffd9a0',19,{street:1});this.pool(x+Math.sin(ry)*2,y,z+Math.cos(ry)*2,13)}
   pool(x,y,z,s){this.B.quad('pool',[x-s/2,y+.05,z+s/2],[x+s/2,y+.05,z+s/2],[x+s/2,y+.05,z-s/2],[x-s/2,y+.05,z-s/2])}
   frame(x,z,ry=0,y=0){return new Frame(this,x,z,ry,y)}
