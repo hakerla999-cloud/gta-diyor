@@ -66,6 +66,8 @@ async def story(b,u):
     g=await game(b,u);await g.evaluate(src('t_story.js'));r=await g.evaluate('fightTest()')
     T('рукопашная: бандит бьёт, игрок побеждает',r['fist'],r);T('пистолет: патроны тратятся, цель падает',r['gun'],r);T('розыск: приходят полицейские и машины',r['cops']>0 and r['cars']>0,r);T('арест и тюрьма, выход по сроку',r['jail'] and r['free'],r);T('скрылся: звёзды гаснут',r['lost'],r)
     r=await g.evaluate('storyTest()');T(f"сюжет: все 8 глав пройдены за {r['sec']} с",r['i']==8 and not r['jail'],r);T('второй герой',r['hero']==1,r);await fin(g)
+async def enter(b,u):
+    g=await game(b,u);await g.evaluate(src('t_enter.js'));r=await g.evaluate('enterTest()');T(f"вход в игру: из {r['n']} мест внутри зданий человек выходит на улицу",not r['bad'],r);T('старое сохранение работает',r['old'],r);T('на слабых настройках город не сужается',r['cells'][0]==r['cells'][1] and r['hole']==0,r);await fin(g)
 async def buttons(b,u):
     g=await game(b,u);await g.evaluate(src('t_ui.js'))
     await g.evaluate("(async()=>{G.p.gar=6;for(const m of['mahalla','lochin','chaqmoq'])await G.act('cbuy',{m});G.p.cash=900000;await G.act('bopen',{});await G.act('dep',{s:400000});G.p.lap='l1';G.p.homes=['a1','h1'];G.p.furn={a1:[],h1:[]};G.p.bag=['water','book','kit','can','apple',null,null];G.p.store=['cola','f:bed'];G.p.biz={shop:{l:1,w:1,t:Date.now()-5e6},constr:{l:1,w:1,t:Date.now()-5e6}};G.p.park={1:3,2:2};G.p.lic=1;G.callCar(G.p.cars[1].id);G.p.fav=[{x:0,z:0,n:'Дом'}];return 1})()")
@@ -124,7 +126,7 @@ async def city(b,u):
     r=await E('bag()');T('рюкзак раскладывается по порядку',r['ok'] and r['n']==r['after'] and r['len']==7 and r['head'],r)
     r=await E('way()');T(f"навигатор: путь {r['a']} м, другой {r['b']} м",r['alt'] and r['b']>r['a'] and r['back']==r['a'],r)
     await fin(g)
-SU={'story':('Сюжет, драка, оружие, полиция, тюрьма',story),'city':('Живой город: дороги, автобус, метро, выставка',city),'jobs':('Профессии',jobs),'life':('Банк, права, кино, стройка, творческий режим',life),'walls':('Стены и шлагбаумы',walls),'parking':('Парковка и гонки',parking),'homes':('Дома',homes),'buttons':('Все экраны и кнопки',buttons),'online':('Онлайн с тремя игроками',online),'phone':('Экран телефона',phone)}
+SU={'enter':('Вход в игру и слабый ноутбук',enter),'story':('Сюжет, драка, оружие, полиция, тюрьма',story),'city':('Живой город: дороги, автобус, метро, выставка',city),'jobs':('Профессии',jobs),'life':('Банк, права, кино, стройка, творческий режим',life),'walls':('Стены и шлагбаумы',walls),'parking':('Парковка и гонки',parking),'homes':('Дома',homes),'buttons':('Все экраны и кнопки',buttons),'online':('Онлайн с тремя игроками',online),'phone':('Экран телефона',phone)}
 async def main(w):
     srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=R+'/public'));threading.Thread(target=srv.serve_forever,daemon=True).start();u=f'http://127.0.0.1:{srv.server_port}/index.html'
     async with async_playwright() as p:

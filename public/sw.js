@@ -1,5 +1,5 @@
 // Keeps the game on the device: it opens without the internet, checks every file and changes to a new version only when all files are complete.
-const V='172d20066a3c',C='gta-'+V;
+const V='d4c64fa98674',C='gta-'+V;
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const get=async(n,sha)=>{for(const cache of['no-cache','reload']){const r=await fetch(n,{cache});if(!r.ok)continue;const b=await r.clone().arrayBuffer();if(!sha||hex(await crypto.subtle.digest('SHA-256',b))===sha)return r}throw Error('file '+n)};
 const meta=async()=>(await fetch('version.json',{cache:'no-store'})).json();
