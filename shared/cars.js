@@ -40,10 +40,11 @@ export const CARS={
 /* беспилотное такси: капсула без водителя, датчик на крыше */
 CARS.dron=S({nm:'Dron Taksi',cls:'van',ai:3,svc:1,L:4.36,W:1.86,H:1.86,wb:2.95,wr:.345,gc:.16,fo:.70,yN:.92,yC:1.04,yB:1.04,yD:1.06,yT:1.0,w0:1.72,w1:1.08,r1:-1.35,r0:-1.96,n:4.6,nr:4.8,price:0,top:110,acc:8.5,mass:2050,cap:70,fuel:'ev',grip:.95,drive:1,col:'#f4f6f7',rim:3,hl:'slim',tl:'bar',roof:'glass',livery:'robo',lidar:1,cab:'ev'});
 /* служебные версии */
-CARS.patrol={...CARS.lochin,nm:'YPX Lochin',svc:1,col:'#f4f6f7',livery:'ypx',bar:1,price:0};CARS.taxi={...CARS.xon,nm:'Taksi Xon',svc:1,col:'#f0b429',livery:'taxi',price:0};
+CARS.davlat={...CARS.zamon,nm:'Davlat Limuzin',svc:1,L:6.15,W:2.02,H:1.56,wb:3.98,wr:.385,gc:.16,w0:1.42,w1:.52,r1:-1.75,r0:-2.5,top:200,acc:7,mass:3100,cap:100,price:0,col:'#0b0d10',cab:'lux'};CARS.patrol={...CARS.lochin,nm:'YPX Lochin',svc:1,col:'#f4f6f7',livery:'ypx',bar:1,price:0};CARS.taxi={...CARS.xon,nm:'Taksi Xon',svc:1,col:'#f0b429',livery:'taxi',price:0};
 CARS.amb={...CARS.mitti,nm:'Tez yordam',svc:1,L:5.4,W:2.0,H:2.5,wb:3.4,wr:.35,gc:.2,fo:.95,yN:1.12,yC:1.24,yB:1.24,yD:1.24,yT:1.2,w0:1.95,w1:1.35,r1:-2.6,r0:-2.66,mass:2900,top:150,acc:13,col:'#fbfbf8',livery:'amb',bar:1,price:0,cls:'van',blank:1};
 CARS.fire={...CARS.karvon,nm:'O‘t o‘chirish',svc:1,col:'#c3161c',box:[5.6,2.45,2.1],livery:'fire',bar:1,price:0,top:115,acc:17};
-for(const[k,v]of Object.entries({lochin:2,xon:2,burgut:2,qaldirgoch:2,zamon:2,zamong:1,barsm:1,barsx:2,avant:2,oila:1,chaqmoq:1,shamol:1,bus:2,karvon:1,patrol:2,taxi:2}))CARS[k].ai=v;
+CARS.qutqar={...CARS.bahodir,nm:'Qutqaruv 112',svc:1,col:'#e8641b',bar:1,price:0};CARS.maxsus={...CARS.bahodir,nm:'Maxsus guruh',svc:1,L:5.6,H:2.08,col:'#1c2733',bar:1,price:0};CARS.evak={...CARS.yukchi,nm:'Evakuator',svc:1,L:4.9,W:1.8,H:2.05,wb:3.2,wr:.33,w0:2.1,w1:1.62,r1:.55,r0:.45,col:'#f0b429',bar:1,price:0,mass:2100};
+for(const[k,v]of Object.entries({lochin:2,xon:2,burgut:2,qaldirgoch:2,zamon:2,zamong:1,barsm:1,barsx:2,avant:2,oila:1,chaqmoq:1,shamol:1,davlat:2,bus:2,karvon:1,patrol:2,taxi:2}))CARS[k].ai=v;
 export const CLS=['ev','sedan','hatch','family','cross','suv','sport','super','cabrio','lux','pickup','van','classic','truck','bus'];
 for(const k in CARS){const c=CARS[k];c.id=k;if(c.box){c.full=[c.L/2,c.L/2-.95-c.wb-1.75]}const f=c.full?[c.full[0],c.full[1]]:[c.L/2,-c.L/2];c.zf=f[0];c.zb=f[1];c.len=f[0]-f[1];c.cz=(f[0]+f[1])/2;c.hw=c.W/2;c.ax=[c.L/2-c.fo,c.L/2-c.fo-c.wb];if(c.box)c.H2=c.gc+.75+c.box[2]}
 /* тюнинг: [ключ, название, цены ступеней] */

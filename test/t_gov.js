@@ -1,0 +1,12 @@
+// Palace, IT park, motorcade roles, helicopter, flags and more buses.
+window.govTest=async()=>{const D0=Date.now.bind(Date);let off=0;Date.now=()=>D0()+off;const o={bad:[]},ok=(n,c)=>{if(!c)o.bad.push(n)},$=q=>document.querySelector(q);G.lost=1;G.norender=1;const g=G.gov,Lg=g.legs();o.leg=Lg.map(q=>[Math.round(q.len),Math.round(q.sec),q.rt.length]);ok('путь до мэрии',Lg[0].len>1000&&Lg[1].len>1000);
+ G.tp(-1335,-420);await T.sim(2);ok('дворец построен',G.W.acts.some(a=>a.f[1]==='pc'&&a.f[0]==='gov')&&G.W.acts.some(a=>a.f[1]==='roles'));ok('два флага',g.fl?.length===2);
+ for(const r of['pres','cop','pilot','driver']){G.tp(-1350,-425);await T.sim(.5);const c0=G.p.cash+G.p.bank;await g.take(r);ok(r+': роль взята',g.role===r);let far=0,mx=0,t=0,sum=0;const x0=g.c?.cars[0].x;
+  for(;t<420&&g.role;t+=2){off+=2000;await T.sim(2);if(!g.c)break;const L=g.limo();if(r==='driver'&&g.e?.V&&g.role){/* едем по следу патруля */const a=g.c.cars[0],V=g.e.V;window.TR=window.TR||[];if(t===0)TR.length=0;TR.push([a.x,a.z,a.ry]);const p=TR[Math.max(0,TR.length-2)];if(Math.hypot(a.x-V.x,a.z-V.z)>14){V.x=p[0]-Math.sin(p[2])*4;V.z=p[1]-Math.cos(p[2])*4;V.ry=p[2]}V.vx=V.vz=0}
+   if(L&&g.c){const s=g.c.cars.filter(Boolean),d=Math.max(...s.map(a=>Math.hypot(a.x-s[0].x,a.z-s[0].z)));if(d>mx)mx=d}if(r==='pilot'){sum++;if(L&&Math.hypot(g.h.x-L.x,g.h.z-L.z)>90)far++;ok('вертолёт не ниже крыш',g.h.y>0)}}
+  await T.wait(300);o[r]={t,mx:Math.round(mx),far,pay:G.p.cash+G.p.bank-c0,at:[Math.round(G.P.x),Math.round(G.P.z)]};ok(r+': доехал и получил оплату '+JSON.stringify(o[r]),!g.role&&o[r].pay>0);ok(r+': игрок на ногах',G.P.st==='foot'&&!G.V&&!G.pass);ok(r+': кортеж не растянулся '+mx,mx<(r==="driver"?135:75))}
+ G.tp(-1335,-420);for(let i=0;i<60&&!g.c;i++){off+=4000;await T.sim(4)};ok('кортеж ездит сам',!!g.c);
+ for(const[p,n]of[['it','IT'],['palace','дворец']]){const q=G.lib.PLACES[p].p;G.tp(q[0],q[1]);await T.sim(.5);ok('место '+n+' свободно',G.W.clear(G.P.x,G.P.z,.3,.6,1.6))}
+ G.phone.laptop('gov',1);await T.wait(1200);ok('компьютер президента',$('.ow [data-a="o:0"]'));const n0=G.p.city?.n||0;for(let i=0;i<5;i++){$('.ow [data-a="o:0"]')?.click();await T.wait(150)}ok('решения приняты',G.p.city?.n===n0+5&&!$('.ow [data-a="o:0"]'));G.phone.close();
+ g.salute();await T.sim(4);ok('салют',g.pt.length>100);await T.sim(20);ok('салют погас',g.pt.length===0);
+ G.tp(0,-230);let b=0;for(let i=0;i<30;i++){await T.sim(2);b=Math.max(b,G.traffic.a.filter(a=>a.model==='bus').length)}o.bus=b;ok('много автобусов '+b,b>=(G.Q?4:2));Date.now=D0;return o};1

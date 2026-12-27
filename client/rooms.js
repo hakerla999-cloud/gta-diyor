@@ -9,7 +9,7 @@ function base(F,w,d,h,o={}){const wc=o.wc||'#efe8da',ac=o.ac||'#0e7f86';F.rect(o
 const pick=(r,a)=>a[r()*a.length|0];
 /* круглый столик: стулья и люди вокруг */
 function cafeT(F,r,a,c,n=2,p=.6,col){F.put('rtable',a,c,0,col?{col}:{});const t0=r()<.5?0:HP;for(let i=0;i<n;i++){const t=t0+i/n*PI*2,x=a+Math.sin(t)*.82,z=c+Math.cos(t)*.82;F.put('chair',x,z,t+PI);if(r()<p)F.npc(x,z,t+PI,{sit:1,mute:0})}F.i('gloss',a+.1,.75,c,.16,.05,.16,pick(r,['#c98a45','#e0a84a','#f4f1ea','#8a4a2b']));F.i('gloss',a-.14,.75,c+.08,.06,.1,.06,'#f4f1ea')}
-function desk(F,r,a,c,ry,uni,p=.8){F.put('desk',a,c,ry);F.put('pc',a,c,ry,{y:.75});const s=Math.sin(ry),k=Math.cos(ry);F.put('ochair',a-s*.95,c-k*.95,ry);if(r()<p)F.npc(a-s*.95,c-k*.95,ry,{uni,sit:1})}
+export function desk(F,r,a,c,ry,uni,p=.8){F.put('desk',a,c,ry);F.put('pc',a,c,ry,{y:.75});const s=Math.sin(ry),k=Math.cos(ry);F.put('ochair',a-s*.95,c-k*.95,ry);if(r()<p)F.npc(a-s*.95,c-k*.95,ry,{uni,sit:1})}
 const grid=(w,d,x0,z0,z1,sx,sz,f)=>{for(let a=-w/2+x0;a<=w/2-x0+.01;a+=sx)for(let c=z0;c<=z1+.01;c+=sz)f(a,c)};
 const shelves=(F,w,d,id,step,o,back=1)=>{const n=Math.floor((w-1)/step);if(back)for(let i=0;i<n;i++)F.put(id,(i-(n-1)/2)*step,-d/2+.36,0,o);const m=Math.floor((d-3.6)/step);for(const s of[-1,1])for(let i=0;i<m;i++)F.put(id,s*(w/2-.36),-d/2+1.9+i*step,-s*HP,o)};
 const cash=(F,a,c,ry,uni='apron')=>{F.put('cash',a,c,ry);const s=Math.sin(ry),k=Math.cos(ry);F.npc(a-s*1.1,c-k*1.1,ry,{uni});return[a+s*1.25,c+k*1.25]};

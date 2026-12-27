@@ -27,7 +27,7 @@ async def game(b,base,q=0,w=640,h=360,mobile=False,start=900000,p='{}'):
 async def fin(g): T('ошибок в браузере нет',not g.errs,g.errs[:3]);await g.context.close()
 async def jobs(b,u):
     g=await game(b,u);await g.evaluate(src('t_jobs.js'))
-    for L in(['taxi','courier','bus','truck','mech'],['ypx','dbi','pres','medic','fire','builder'],['office','cook','seller','news','instructor','valet','doctor','cardeal']):
+    for L in(['taxi','courier','bus','truck','mech'],['ypx','dbi','pres','medic','fire','builder'],['office','cook','seller','news','instructor','valet','doctor','cardeal','it']):
         for r in await g.evaluate('l=>jobTest(l)',L): T(f"профессия {r['id']}: сделано, оплата {r['pay']}",r['ok'] and r['pay']>0,r)
     await fin(g)
 async def parking(b,u):
@@ -143,7 +143,10 @@ async def pc(b,u):
         await g.evaluate(src('boot.js'));await g.evaluate(src('n1.js'));r=await g.evaluate("(async()=>{N.click('cont');await N.until(()=>N.q('.win [data-a^=\"go:\"]')||G.mode==='play');const b=N.q('.win [data-a^=\"go:\"]');b?.click();await N.until(()=>G.mode==='play',60000);await N.w(900);return{n:G.p.os.pr.length,g:!!N.q('.win [data-a=\"gg\"]'),m:G.p.cash,c:G.p.cars.length}})()");T('после перезагрузки: сайт и машина на месте, подарок не повторяется',r=={'n':1,'g':False,'m':2500,'c':1},r)
         e=[x for x in g.errs if 'Content Security Policy' not in x];T('ошибок в браузере нет',not e,e[:3]);await g.context.close()
     finally: S.terminate();S.wait()
-SU={'pc':('Компьютер, часы, мини-игры, автосалоны',pc),'enter':('Вход в игру и слабый ноутбук',enter),'story':('Сюжет, драка, оружие, полиция, тюрьма',story),'city':('Живой город: дороги, автобус, метро, выставка',city),'jobs':('Профессии',jobs),'life':('Банк, права, кино, стройка, творческий режим',life),'walls':('Стены и шлагбаумы',walls),'parking':('Парковка и гонки',parking),'homes':('Дома',homes),'buttons':('Все экраны и кнопки',buttons),'online':('Онлайн с тремя игроками',online),'phone':('Экран телефона',phone)}
+async def gov(b,u):
+    g=await game(b,u);await g.evaluate(src('t_gov.js'));r=await g.evaluate('govTest()');T('дворец, IT-парк, кортеж, вертолёт, флаги, автобусы',not r['bad'],r);await fin(g)
+    g=await game(b,u);await g.evaluate(src('t_sos.js'));r=await g.evaluate('sosTest()');T('служба 112: все выезды',not r['bad'],r);await fin(g)
+SU={'gov':('Президент, кортеж и служба 112',gov),'pc':('Компьютер, часы, мини-игры, автосалоны',pc),'enter':('Вход в игру и слабый ноутбук',enter),'story':('Сюжет, драка, оружие, полиция, тюрьма',story),'city':('Живой город: дороги, автобус, метро, выставка',city),'jobs':('Профессии',jobs),'life':('Банк, права, кино, стройка, творческий режим',life),'walls':('Стены и шлагбаумы',walls),'parking':('Парковка и гонки',parking),'homes':('Дома',homes),'buttons':('Все экраны и кнопки',buttons),'online':('Онлайн с тремя игроками',online),'phone':('Экран телефона',phone)}
 async def main(w):
     srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=R+'/public'));threading.Thread(target=srv.serve_forever,daemon=True).start();u=f'http://127.0.0.1:{srv.server_port}/index.html'
     async with async_playwright() as p:

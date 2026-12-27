@@ -4,7 +4,7 @@ export const hw=i=>i%2?ST:AV,line=i=>-H+i*P;
 export const rng=s=>()=>((s=Math.imul(s^s>>>15,s|1),s^=s+Math.imul(s^s>>>7,s|61)),((s^s>>>14)>>>0)/4294967296);
 export const hash=(a,b)=>(Math.imul(a+4096,73856093)^Math.imul(b+4096,19349663))>>>0;
 export const GRID=[
- 'RES RES MHL TSH TSH HOU HOU PLT','PL1 SCH REG BAZ PRK HOU HOU PLT','RES HSP TVT HAL DWN PL4 APT HOU','NEO DBI DWN BNK UZB TWR LOT DLR',
+ 'RES RES MHL TSH TSH HOU HOU PLT','PL1 SCH REG BAZ PRK HOU HOU PLT','ITP HSP TVT HAL DWN PL4 APT HOU','NEO DBI DWN BNK UZB TWR LOT DLR',
  'NEO NEO SHP SH2 PRK MAL DWN WSH','NEO HOT PL5 DWN DWN DWN TAX POS','RES YPX RES DWN STD RES FIR CST','CHL RES PL2 RES LO2 PL3 RES TRK'].map(r=>r.split(' '));
 export const block=(i,j)=>{const x0=line(i)+hw(i),x1=line(i+1)-hw(i+1),z0=line(j)+hw(j),z1=line(j+1)-hw(j+1);return{i,j,k:GRID[j]?.[i],x0,x1,z0,z1,cx:(x0+x1)/2,cz:(z0+z1)/2,w:x1-x0,d:z1-z0}};
 export const find=k=>{for(let j=0;j<N;j++)for(let i=0;i<N;i++)if(GRID[j][i]===k)return block(i,j)};
@@ -14,7 +14,7 @@ export const PLACES={
   spawn:{p:at('SHP',0,46)},
   bank:{p:at('BNK',0,36),i:'🏦',n:'p_bank'},clothes:{p:at('SHP',-26,33),i:'👕',n:'p_clothes'},electro:{p:at('SHP',24,33),i:'📱',n:'p_electro'},
   market:{p:at('SH2',-27,33),i:'🛒',n:'p_market'},furn:{p:at('SH2',5,33),i:'🛋️',n:'p_furn'},cafe:{p:at('SH2',35,33),i:'🍲',n:'p_cafe'},
-  dealer:{p:at('DLR',0,12),i:'🚘',n:'p_dealer'},evs:{p:at('POS',0,-49.5),i:'🔋',n:'p_evs'},tuning:{p:at('WSH',-18,24),i:'🔧',n:'p_tuning'},fuel:{p:at('WSH',30,20),i:'⛽',n:'p_fuel'},
+  dealer:{p:at('DLR',0,12),i:'🚘',n:'p_dealer'},it:{p:at('ITP',0,22),i:'💻',n:'p_it'},disp:{p:at('ITP',0,-51),i:'☎️',n:'p_disp'},palace:{p:[-1356,-420],i:'🏛️',n:'p_palace'},evs:{p:at('POS',0,-49.5),i:'🔋',n:'p_evs'},tuning:{p:at('WSH',-18,24),i:'🔧',n:'p_tuning'},fuel:{p:at('WSH',30,20),i:'⛽',n:'p_fuel'},
   ypx:{p:at('YPX',0,20),i:'🚓',n:'p_ypx'},dbi:{p:at('DBI',0,22),i:'🕵️',n:'p_dbi'},hall:{p:at('HAL',0,10),i:'🏛️',n:'p_hall'},hosp:{p:at('HSP',0,20),i:'🏥',n:'p_hosp'},
   fire:{p:at('FIR',0,22),i:'🚒',n:'p_fire'},tower:{p:at('TWR',0,26),i:'🏢',n:'p_tower'},apt:{p:at('APT',0,22),i:'🏙️',n:'p_apt'},school:{p:at('SCH',0,16),i:'🎓',n:'p_school'},
   taxi:{p:at('TAX',-24,10),i:'🚕',n:'p_taxi'},bus:{p:at('TAX',26,10),i:'🚌',n:'p_bus'},post:{p:at('POS',0,14),i:'📦',n:'p_post'},truck:{p:at('TRK',0,10),i:'🚛',n:'p_truck'},
@@ -53,6 +53,10 @@ const crv=(p,n)=>{const o=[];for(let i=0;i<p.length-1;i++)for(let k=0;k<n;k++){c
 export const MROAD=crv(MP,8).map(p=>({x:p[0],z:p[1]}));
 {let s=0,top=0;MROAD.forEach((p,i)=>{if(i)s+=Math.hypot(p.x-MROAD[i-1].x,p.z-MROAD[i-1].z);p.s=s;if(i===19*8)top=s});const L=s,e=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)*.35+t*.65};for(const p of MROAD)p.y=88*(p.s<=top?e((p.s-45)/(top-70)):e((L-40-p.s)/(L-40-top-25)))}
 ed(nd(0,-RING),nd(560,-RING),'mt',MROAD.map(p=>[p.x,p.z]));
+/* длинный проспект к дворцу президента: от кольцевой на запад, в конце площадь с кольцом */
+export const GOV={x:-1384,z:-420,sq:[-1255,-420],flags:[[-1255,-447],[-1255,-393]],pad:[-1340,-463]};
+{const A=crv([[-640,-240],[-690,-240],[-735,-262],[-765,-310],[-790,-365],[-835,-405],[-895,-420],[-960,-420],[-1200,-420]],6),n1=nd(-1200,-420,'p'),m=nd(-1310,-420),L=s=>[[-1200,-420],[-1200,-420-s*30],...[1,2,3,4].map(i=>[-1215+15*Math.cos(i*Math.PI/8),-420-s*(30+15*Math.sin(i*Math.PI/8))]),...[4,3,2,1].map(i=>[-1295-15*Math.cos(i*Math.PI/8),-420-s*(30+15*Math.sin(i*Math.PI/8))]),[-1310,-420-s*30],[-1310,-420]];
+ GOV.av=edges.length;ed(nd(-640,-240),n1,'av',A);GOV.n=edges.length;ed(n1,m,'av',L(1));GOV.s=edges.length;ed(m,n1,'av',L(-1).reverse())}
 export const WID={av:AV,st:ST,hw:14,dr:3,mt:4.5},LANES={av:2,st:1,hw:3,dr:1,mt:1},VMAX={av:60,st:40,hw:100,dr:25,mt:50};
 /* кратчайший путь по дорогам */
 const npos=i=>[nodes[i].x,nodes[i].z];
