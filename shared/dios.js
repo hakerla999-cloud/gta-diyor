@@ -1,6 +1,6 @@
 // The home computer, website orders and phone mini-games: every rule that the server checks.
 const T3=(a,b,c)=>[a,b,c];
-export const OSMAX=6,OSF=10,OSCH=16000,OSALL=80000;
+export const OSMAX=6,OSF=20,OSCH=16000,OSALL=80000;
 export const fname=s=>/^(?!.*\.\.)[a-z0-9_-]{1,24}(\/[a-z0-9_-]{1,24})?\.(html|css|js|txt)$/i.test(s||'')?s:null;
 /* заказы на сайты: [вид, имя заказчика, оплата, что должно быть] */
 const CL=['Oq Oltin','Registon','Lola','Chorsu','Humo','Navro‘z','Anor','Tulpor','Zamin','Ipak'];

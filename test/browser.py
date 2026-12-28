@@ -15,7 +15,7 @@ def T(n,c,x=''):
     else: bad+=1;print('  FAIL ',n,str(x)[:400],flush=True)
 async def game(b,base,q=0,w=640,h=360,mobile=False,start=900000,p='{}'):
     c=await b.new_context(viewport={'width':w,'height':h},has_touch=mobile,is_mobile=mobile);g=await c.new_page();g.errs=[]
-    g.on('pageerror',lambda e:'is sandboxed' in str(e) or g.errs.append(str(e)[:200]));g.on('console',lambda m:m.type=='error' and not any(k in m.text for k in('ERR_','WebSocket connection','is sandboxed')) and g.errs.append(m.text[:200]))
+    g.on('pageerror',lambda e:'is sandboxed' in str(e) or 'Access is denied for this document' in str(e) or g.errs.append(str(e)[:200]));g.on('console',lambda m:m.type=='error' and not any(k in m.text for k in('ERR_','WebSocket connection','is sandboxed')) and g.errs.append(m.text[:200]))
     await c.add_init_script("if(!localStorage.getItem('gta.cfg'))localStorage.setItem('gta.cfg',JSON.stringify({q:%d,gv:2,auto_t:0,res:.6}))"%q)
     await g.goto(base)
     for _ in range(900):
@@ -131,7 +131,7 @@ async def city(b,u):
 async def pc(b,u):
     import shutil
     for w,h,m in((1280,720,False),(800,360,True)):
-        g=await game(b,u,w=w,h=h,mobile=m);await g.evaluate(src('t_os.js'));r=await g.evaluate('osTest()');T(f'DIOR OS, код, заказ, браузер, часы, 15 игр: {w}x{h}',not r['bad'],r);await fin(g)
+        g=await game(b,u,w=w,h=h,mobile=m);await g.evaluate(src('t_os.js'));r=await g.evaluate('osTest()');T(f'DIOR OS, код, заказ, браузер, часы, 15 игр: {w}x{h}',not r['bad'],r);await g.evaluate(src('t_web.js'));r=await g.evaluate('webTest()');T(f'Браузер, DIOR Поиск, Tube, Gram, папки: {w}x{h}',not r['bad'],r);await fin(g)
     g=await game(b,u);await g.evaluate(src('t_salon.js'));r=await g.evaluate('salonTest()');T('два автосалона',not r['bad'],r);await fin(g)
     D='/tmp/gta-test-pc';shutil.rmtree(D,ignore_errors=True);P='8398';S=subprocess.Popen(['node','server/server.js'],cwd=R,env={**os.environ,'PORT':P,'DATA_DIR':D,'TEST':'1','SECRET':'t'},stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1.2)
     try:

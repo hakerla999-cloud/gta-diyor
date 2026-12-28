@@ -32,3 +32,5 @@ export function stopTrack(){clearTimeout(rt);radio.playing=false}
 export const radioTime=()=>radio.playing&&X?X.currentTime-radio.start:0;
 /* голос навигатора */
 export function say(text,lang='ru'){if(!('speechSynthesis'in window)||vol.voice<=0)return;try{const u=new SpeechSynthesisUtterance(text),V=speechSynthesis.getVoices(),l=lang==='uz'?['uz','tr','ru']:[lang];for(const q of l){const v=V.find(v=>v.lang.toLowerCase().startsWith(q));if(v){u.voice=v;u.lang=v.lang;break}}if(!u.voice)u.lang=lang==='en'?'en-US':lang==='uz'?'uz-UZ':'ru-RU';u.volume=vol.voice;u.rate=1.05;speechSynthesis.cancel();speechSynthesis.speak(u)}catch{}}
+
+export const note=(f,d=.3,v=.07)=>{if(audioOn())try{tone(f,v,d,{type:'triangle',b:'music'})}catch{}};
