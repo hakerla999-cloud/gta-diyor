@@ -27,6 +27,13 @@ let m=0;while(CAMP[p.camp]&&D('camp').ok)m++;ok('миссии идут по по
  for(let i=0;i<5;i++)A('ossave',{n:'n'+i,f:{'index.html':'1'}});ok('не больше 6 проектов',A('ossave',{n:'z',f:{'index.html':'1'}}).err==='osfull'&&q.os.pr.length===6);
  const e0=q.cash;ok('мини-игра: уровень по порядку',!A('mini',{g:'race',l:5,s:10,w:1}).sum&&A('mini',{g:'race',l:1,s:10,w:1}).sum===40&&A('mini',{g:'race',l:2,s:1,w:1}).err==='fast');now+=9e3;ok('за уровень платят один раз',!A('mini',{g:'race',l:1,s:99,w:1}).sum&&q.cash===e0+40&&q.mg.race.b===99&&A('mini',{g:'__proto__',l:1}).err==='bad')}
 
+/* Сергели, такси, штрафы, первая машина */
+{const{VIOL,PICK,taxiPay}=await import('../shared/rules.js');const q=newProfile('Srg'),A=(a,d={})=>act(q,a,d,{now,rnd:()=>.5});now+=1e6;A('start');
+ ok('первая машина только из списка',A('pickcar',{m:'maxsus'}).err==='bad'&&A('pickcar',{m:'constructor'}).err==='bad');ok('первая машина одна',A('pickcar',{m:'navroz',c:'#ffffff'}).ok&&q.cars.length===1&&q.cars[0].model==='navroz'&&A('pickcar',{m:'chorsu'}).err==='have'&&PICK.length===8);
+ ok('квартира 41 один раз',A('s41').ok&&q.homes.includes('s41')&&A('s41').err==='have');ok('квартиру 41 нельзя продать и сдать',A('hsell',{id:'s41'}).err==='gift'&&A('hrent',{id:'s41'}).err==='gift');
+ const c0=q.cash+q.bank;ok('штраф списан',A('viol',{k:'red'}).sum===VIOL.red[1]&&q.cash+q.bank===c0-VIOL.red[1]);ok('штрафы не чаще раза в 3 с',A('viol',{k:'red'}).err==='fast');now+=4e3;q.cash=10;q.bank=0;ok('в минус не уходим',A('viol',{k:'sp2'}).sum===10&&q.cash===0);now+=4e3;ok('чужое нарушение',A('viol',{k:'__proto__'}).err==='bad');
+ ok('такси: сначала заказ',A('tdone',{q:5}).err==='no');A('tord',{d:9e9,k:99});ok('такси: расстояние и цена ограничены',q.tx.d===6000&&q.tx.k===1.25);ok('такси: слишком быстро',A('tdone',{q:5}).err==='fast');now+=2e5;const s=A('tdone',{q:99}).sum;ok('такси: оплата по формуле',s===Math.round(taxiPay(6000,1.25)*1.05)&&A('tdone',{q:5}).err==='no',s);
+ const m=A('mstop',{q:1e9}).sum;ok('метро: оплата ограничена и не чаще 25 с',m===90&&A('mstop',{q:1}).err==='fast',m)}
 /* кортеж, компьютер президента, помощь службам */
 {const{DECR,decrOf,ROLES}=await import('../shared/gov.js');const q=newProfile('Prez'),A=(a,d={})=>act(q,a,d,{now,rnd:()=>.5});now+=1e6;
  ok('роль кортежа только из списка',A('gov',{r:'king'}).err==='bad'&&A('gov',{r:'constructor'}).err==='bad'&&A('gove',{q:1}).err==='bad');const c0=q.cash+q.bank;ok('роль: слишком быстро нельзя',A('gov',{r:'driver'}).ok&&A('gove',{q:1}).err==='fast'&&q.cash+q.bank===c0);now+=60e3;const s=A('gove',{q:99}).sum;ok('оплата ограничена и один раз',s>0&&s<=ROLES.driver[1]*1.5&&A('gove',{q:1}).err==='bad',s);

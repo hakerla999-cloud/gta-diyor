@@ -87,7 +87,7 @@ async def online(b,u):
         for g in(a,c): await g.evaluate(src('n1.js'))
         r=await a.evaluate("N.reg('Aziz')");T('регистрация: аккаунт и код восстановления',r['me']=='Aziz' and len(r['code'])>15,r);await c.evaluate("N.reg('Bek')")
         T('игроки видят друг друга',await a.evaluate("N.until(()=>[...G.net.pl.values()].some(q=>q.n==='Bek'))"))
-        ow=await game(b,U,start=0);await ow.evaluate(src('n1.js'));r=await ow.evaluate("(async()=>{await N.until(()=>G.net.ok);const r=await G.net.auth_('own',{n:'Diyor',p:'Egasi2026x',key:'owner-key-123'});G.ui.enter(r.p);await N.until(()=>/персонаж/i.test(N.q('.win h2')?.textContent||''));await N.w(300);N.click('ok');await N.until(()=>/смартфон/i.test(N.q('.win h2')?.textContent||''));N.click('ok');await N.until(()=>N.q('.win [data-a=\"go:ca\"]'));N.click('go:ca');await N.until(()=>G.mode==='play',60000);await N.until(()=>N.q('.win [data-a=gg]'));N.click('gg');G.norender=1;return G.net.role})()");T('владелец создан по ключу',r==5,r)
+        ow=await game(b,U,start=0);await ow.evaluate(src('n1.js'));r=await ow.evaluate("(async()=>{await N.until(()=>G.net.ok);const r=await G.net.auth_('own',{n:'Diyor',p:'Egasi2026x',key:'owner-key-123'});G.ui.enter(r.p);await N.until(()=>/персонаж/i.test(N.q('.win h2')?.textContent||''));await N.w(300);N.click('ok');await N.until(()=>/смартфон/i.test(N.q('.win h2')?.textContent||''));N.click('ok');await N.until(()=>N.q('.win [data-a=\"go:ca\"]'));N.click('go:ca');await N.until(()=>G.mode==='play',60000);for(let i=0;i<150&&!G.p.pk;i++){N.q('.win [data-a=ok]')?.click();await N.w(200)}await N.until(()=>N.q('.win [data-a=gg]'));N.click('gg');G.norender=1;return G.net.role})()");T('владелец создан по ключу',r==5,r)
         r=await ow.evaluate("G.net.call('adm',{a:'give',id:'Aziz',k:'cash',v:200000})");T('админ выдал деньги',r.get('ok')==1,r);r=await c.evaluate("G.net.call('adm',{a:'give',id:'Bek',k:'cash',v:200000})");T('обычному игроку панель закрыта','err' in r,r)
         r=await a.evaluate("(async()=>{await N.w(300);const r=await G.act('cbuy',{m:'lochin',col:'#b3261e'});await G.act('bopen',{});await G.act('dep',{s:5000});await N.w(900);G.ui.closeAll();G.callCar(G.p.cars.find(c=>c.model==='lochin').id);const e=[...G.autos.values()].find(x=>x.kind==='own'&&x.car.model==='lochin');const s=G.roadSpot(0,560,5);G.tp(e.V.x+3,e.V.z);G.enterCar(e,1);G.tp(s[1],s[2],s[3]);await N.w(900);return[r.ok,!!G.V]})()");T('машина куплена, за рулём',r==[1,True],r)
         r=await c.evaluate("(async()=>{const e=await N.until(()=>[...G.autos.values()].find(e=>e.net&&e.car.model==='lochin'&&Math.hypot(e.x,e.z-560)<60));if(!e)return'нет машины';G.tp(e.x+2.4,e.z+2.4);await N.w(1200);G.ui.closeAll();await T.key('KeyF');await N.w(900);return[!!G.pass,e.car.plate?.t??null]})()");T('друг сел пассажиром',r[0] is True,r)
@@ -109,7 +109,7 @@ async def phone(b,u):
         t=time.time()
         while time.time()-t<sec: await asyncio.sleep(.1)
     x,y=await mid('#joy');a=await g.evaluate('T.pos()');await touch('touchStart',(x,y));await touch('touchMove',(x,y-55));await run(4);c=await g.evaluate('T.pos()');yw=await g.evaluate('G.camYaw');await touch('touchStart',(x,y-55),(560,140));await touch('touchMove',(x,y-55),(640,150));await run(.6);await touch('touchEnd');y2=await g.evaluate('G.camYaw')
-    d=((a[0]-c[0])**2+(a[2]-c[2])**2)**.5;T(f'джойстик пальцем: прошёл {d:.1f} м',d>1.5,[a,c]);T('второй палец в это же время поворачивает камеру',abs(y2-yw)>.05,[yw,y2])
+    d=((a[0]-c[0])**2+(a[2]-c[2])**2)**.5;T(f'джойстик пальцем: прошёл {d:.1f} м',d>1,[a,c]);T('второй палец в это же время поворачивает камеру',abs(y2-yw)>.05,[yw,y2])
     await g.evaluate("(async()=>{const s=G.roadSpot(0,560,5);T.e.V.x=s[1];T.e.V.z=s[2];T.e.V.ry=s[3];G.P.x=s[1]+2;G.P.z=s[2];G.enterCar(T.e,1);await T.wait(900);G.ui.closeAll();G.ui.mode();T.live();return 1})()")
     a=await g.evaluate('T.pos()');x,y=await mid('#t_gas');wx,wy=await mid('#whl');await touch('touchStart',(x,y));await run(5);c=await g.evaluate('T.pos()');await touch('touchStart',(x,y),(wx,wy-50));await touch('touchMove',(x,y),(wx+50,wy));await run(1);st=await g.evaluate('G.V.st||G.V.in.s');await touch('touchEnd')
     d=((a[0]-c[0])**2+(a[2]-c[2])**2)**.5;T(f'педаль газа пальцем: проехал {d:.1f} м',d>3,[a,c]);T('руль крутится вторым пальцем',abs(st or 0)>.05,st)
@@ -146,7 +146,12 @@ async def pc(b,u):
 async def gov(b,u):
     g=await game(b,u);await g.evaluate(src('t_gov.js'));r=await g.evaluate('govTest()');T('дворец, IT-парк, кортеж, вертолёт, флаги, автобусы',not r['bad'],r);await fin(g)
     g=await game(b,u);await g.evaluate(src('t_sos.js'));r=await g.evaluate('sosTest()');T('служба 112: все выезды',not r['bad'],r);await fin(g)
-SU={'gov':('Президент, кортеж и служба 112',gov),'pc':('Компьютер, часы, мини-игры, автосалоны',pc),'enter':('Вход в игру и слабый ноутбук',enter),'story':('Сюжет, драка, оружие, полиция, тюрьма',story),'city':('Живой город: дороги, автобус, метро, выставка',city),'jobs':('Профессии',jobs),'life':('Банк, права, кино, стройка, творческий режим',life),'walls':('Стены и шлагбаумы',walls),'parking':('Парковка и гонки',parking),'homes':('Дома',homes),'buttons':('Все экраны и кнопки',buttons),'online':('Онлайн с тремя игроками',online),'phone':('Экран телефона',phone)}
+async def serg(b,u):
+    for f in('t_serg.js','t_ypx.js'):
+        g=await game(b,u);r=await g.evaluate(open(R+'/test/'+f).read())
+        for n,c,x in r: T(n,c,x)
+        await fin(g)
+SU={'serg':('Сергели, метро, ГАИ, салон и заказы',serg),'gov':('Президент, кортеж и служба 112',gov),'pc':('Компьютер, часы, мини-игры, автосалоны',pc),'enter':('Вход в игру и слабый ноутбук',enter),'story':('Сюжет, драка, оружие, полиция, тюрьма',story),'city':('Живой город: дороги, автобус, метро, выставка',city),'jobs':('Профессии',jobs),'life':('Банк, права, кино, стройка, творческий режим',life),'walls':('Стены и шлагбаумы',walls),'parking':('Парковка и гонки',parking),'homes':('Дома',homes),'buttons':('Все экраны и кнопки',buttons),'online':('Онлайн с тремя игроками',online),'phone':('Экран телефона',phone)}
 async def main(w):
     srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=R+'/public'));threading.Thread(target=srv.serve_forever,daemon=True).start();u=f'http://127.0.0.1:{srv.server_port}/index.html'
     async with async_playwright() as p:

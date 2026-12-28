@@ -1,6 +1,6 @@
 // Graphics that take care of themselves: picks a mode for the device, remembers what ran smoothly and steps down after a crash.
 const J=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},W=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
-export const LOCAL=['q','res','auto_t','sh','tx','aa','dq','rf','wq','fps','gv'];
+export const LOCAL=['q','res','auto_t','sh','tx','aa','dq','rf','wq','fps','gv','quiet'];
 export const MODES=[[-1,['Авто','Avto','Auto'],['Игра сама подбирает графику под это устройство','O‘yin grafikani qurilmaga o‘zi moslaydi','The game picks the best look for this device']],[0,['Норм','Norm','Light'],['Для слабых ноутбуков и телефонов: быстро и плавно','Kuchsiz noutbuk va telefonlar uchun: tez va silliq','For weak laptops and phones: fast and smooth']],[1,['Обычный','Oddiy','Normal'],['Тени и дальний город, для большинства компьютеров','Soyalar va uzoq shahar, ko‘pchilik kompyuterlar uchun','Shadows and a far city, for most computers']],[2,['Сильный','Kuchli','Strong'],['Самая красивая картинка, для мощной видеокарты','Eng chiroyli tasvir, kuchli videokarta uchun','The best picture, for a powerful graphics card']]];
 export class Gfx{
   constructor(G){this.G=G;const C=G.cfg;/* один раз возвращаем всем режим «Авто» */if(C.gv!==2){Object.assign(C,{q:-1,res:1,auto_t:1,sh:-1,tx:-1,aa:-1,dq:-1,rf:-1,wq:-1,gv:2});W('gta.cfg',C)}
@@ -13,7 +13,7 @@ export class Gfx{
   keep(){W('gta.gq',this.m)}
   /* игра сама убавила или прибавила: запоминаем, чтобы в следующий раз сразу начать плавно */
   note(l,max,fps){const G=this.G;if(G.cfg.q>=0)return;const v=Math.max(0,l-1);if(this.m.l!==v){this.m.l=v;this.keep()}if(l>=max&&fps<22&&G.Q>0&&!this.dn){this.dn=1;this.m.q=G.Q-1;this.m.l=0;this.keep();G.toast?.(['Этому устройству тяжело. В следующий раз игра сама включит графику полегче','Bu qurilmaga og‘ir. Keyingi safar o‘yin yengilroq grafikani o‘zi yoqadi','This is heavy for the device. Next time the game will choose lighter graphics by itself'])}}
-  renderer(THREE,canvas,aa){const L=[{antialias:aa&&!this.safe,powerPreference:'high-performance'},{antialias:false,powerPreference:'default'},{antialias:false,powerPreference:'low-power',precision:'mediump'}];let er;for(const o of L)try{return new THREE.WebGLRenderer({canvas,stencil:false,...o})}catch(e){er=e}er.gl=1;throw er}
+  renderer(THREE,canvas,aa){const L=[{antialias:aa&&!this.safe,powerPreference:(this.G.cfg.quiet??-1)===1?'low-power':(this.G.cfg.quiet??-1)<0&&this.G.cfg.q<=0?'default':'high-performance'},{antialias:false,powerPreference:'default'},{antialias:false,powerPreference:'low-power',precision:'mediump'}];let er;for(const o of L)try{return new THREE.WebGLRenderer({canvas,stencil:false,...o})}catch(e){er=e}er.gl=1;throw er}
   /* точек на экране не больше, чем тянет режим: 4K и большие телевизоры не тормозят */
   budget(w,h,q,mob){const p=(mob?[1.1e6,1.8e6,3e6]:[1.7e6,2.9e6,6.5e6])[q];return Math.sqrt(p/(w*h))}
   /* видеокарта сбросилась: сохраняем игру и возвращаемся на то же место */

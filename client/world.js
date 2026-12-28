@@ -5,7 +5,7 @@ import{Batch,merged}from'./geo.js';
 import{P,N,H,AV,ST,SW,hw,line,block,rng,hash,nodes,edges,MROAD,WID,PLOTS,METRO}from'../shared/layout.js';
 import{BLOCK,outer,metro,infill,infillRects}from'./blocks.js';
 import{PREF,prefGeo,prefBoxes}from'./prefabs.js';
-import{U}from'./tex.js';
+import{U}from'./tex.js';import{sergFar}from'./serg.js';import{timers,updTimers,camCell}from'./ypx.js';
 const LK=i=>i===2||i===4||i===6;
 const CS=24,kk=(x,z)=>Math.floor(x/CS)*8192+Math.floor(z/CS);
 export const DR=[3,5,8];
@@ -21,7 +21,7 @@ function heights(){
   // смотровая площадка
   for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){const d=Math.hypot(MX0+i*MC-188,MZ0+j*MC+1083);if(d<34){const w=Math.max(0,Math.min(1,(d-20)/14));HM[j*MW+i]=87.2+(HM[j*MW+i]-87.2)*w}}
 }
-export function terrain(x,z){if(z<-690&&x>MX0&&x<-MX0&&z>MZ0){const u=(x-MX0)/MC,v=(z-MZ0)/MC,i=Math.min(MW-2,u|0),j=Math.min(MH-2,v|0),a=u-i,b=v-j,o=j*MW+i;return(HM[o]*(1-a)+HM[o+1]*a)*(1-b)+(HM[o+MW]*(1-a)+HM[o+MW+1]*a)*b}if(z>742)return z<800?-(z-742)*.03:-1.74-(z-800)*.07;return 0}
+export function terrain(x,z){if(x>4e3)return 0;if(z<-690&&x>MX0&&x<-MX0&&z>MZ0){const u=(x-MX0)/MC,v=(z-MZ0)/MC,i=Math.min(MW-2,u|0),j=Math.min(MH-2,v|0),a=u-i,b=v-j,o=j*MW+i;return(HM[o]*(1-a)+HM[o+1]*a)*(1-b)+(HM[o+MW]*(1-a)+HM[o+MW+1]*a)*b}if(z>742)return z<800?-(z-742)*.03:-1.74-(z-800)*.07;return 0}
 const SOFT=new Set(['shopF','flagU','mark','pool','leaf','palm','fir','water','far','asphalt','grass','sand','dirt','walk','sign']);
 /* ---------- мир ---------- */
 export class World{
@@ -61,7 +61,7 @@ export class World{
     PR.cone=merged(M,b=>{b.box('matte',0,0,0,.42,.05,.42,'#e8551c');b.cyl('matte',0,.05,0,.16,.03,.62,10,'#ee5a1e');b.cyl('matte',0,.28,0,.115,.085,.15,10,'#f4f2ec')});
     PR.planter=merged(M,b=>{b.box('concrete',0,0,0,1.5,.5,1.5,'#d8d2c6');blob(b,0,.8,0,.75,[6,10,14][q])});
     PR.bollard=merged(M,b=>{b.cyl('metal',0,0,0,.09,.09,.85,8,'#2f3437');b.cyl('matte',0,.62,0,.093,.093,.12,8,'#f0b429')});
-    PR.tl=merged(M,b=>{b.cyl('metal',0,0,0,.12,.09,5.6,8,'#3e4347');b.box('metal',-2.1,5.5,0,4.3,.1,.1,'#3e4347');for(const x of[-4,-.0]){b.box('matte',x,x?4.72:3.1,.0,.36,1.02,.26,'#17191b')}});
+    PR.tl=merged(M,b=>{b.cyl('metal',0,0,0,.12,.09,5.6,8,'#3e4347');b.box('metal',-2.1,5.5,0,4.3,.1,.1,'#3e4347');for(const x of[-4,-.0]){b.box('matte',x,x?4.72:3.1,.0,.36,1.02,.26,'#17191b');b.box('matte',x-.62,(x?5.24:3.62)-.33,0,.68,.66,.2,'#0b0d0e')}b.box('paint',.02,5.62,.12,.2,.2,.42,'#f4f4ef');b.box('matte',.02,5.66,.34,.13,.13,.03,'#0c0f11')});
     PR.hyd=merged(M,b=>{b.cyl('gloss',0,0,0,.13,.12,.6,10,'#c3261f');b.cyl('gloss',0,.6,0,.15,.02,.14,10,'#c3261f');b.box('gloss',0,.36,0,.42,.1,.1,'#c3261f')})
   }
   inst(cell,k,x,y,z,s=1,ry=0){(cell.ins[k]||(cell.ins[k]=[])).push(x,y,z,s,ry)}
@@ -86,19 +86,19 @@ export class World{
   farAll(){for(const k in FAR)for(const a of FAR[k])this.farBox(k,...a);for(let i=0;i<N;i++)for(let j=0;j<N;j++){const k=i+','+j,x=line(i)+P/2,z=line(j)+P/2;this.farBox(k,x,-.3,z,P,.3,P,0,'#4a4d52');this.farBox(k,x,-.2,z,P-13,.35,P-13,0,['HOU','PLT','PRK','RES','CHL','TVT','SCH'].includes(block(i,j).k)?'#5f7a44':'#8d877c')}
     const C=H+AV;for(let i=-1;i<=N;i++)for(let j=-1;j<=N;j++){if(i>=0&&i<N&&j>=0&&j<N)continue;/* край города: проспект и тротуар по периметру */const x0=Math.max(-C-SW,line(0)+i*P),x1=Math.min(C+SW,line(0)+(i+1)*P),z0=Math.max(-C-SW,line(0)+j*P),z1=Math.min(C+SW,line(0)+(j+1)*P);if(x1-x0>.5&&z1-z0>.5)this.farBox('0r',(x0+x1)/2,-.4,(z0+z1)/2,x1-x0,.34,z1-z0,0,'#5b5d60')}this.known=new Set(Object.keys(this.far))}
   farBox(key,x,y,z,w,h,d,ry,col){if(this.dump){this.dump.push([+x.toFixed(2),+y.toFixed(2),+z.toFixed(2),+w.toFixed(2),+h.toFixed(2),+d.toFixed(2),+ry.toFixed(4),col]);return}if(this.farN>=1500||this.known?.has(key))return;const i=this.farN++,m=new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),ry),new THREE.Vector3(w,h,d));(this.far[key]||(this.far[key]=[])).push([i,m]);this.farM.setMatrixAt(i,m);this.farM.setColorAt(i,new THREE.Color(col));this.farM.count=this.farN;this.farM.instanceMatrix.needsUpdate=true;this.farM.instanceColor.needsUpdate=true}
-  farShow(key,on){const z=new THREE.Matrix4().makeScale(0,0,0);for(const[i,m]of this.far[key]||[])this.farM.setMatrixAt(i,on?m:z);this.farM.instanceMatrix.needsUpdate=true}
+  farShow(key,on){sergFar(key,on);const z=new THREE.Matrix4().makeScale(0,0,0);for(const[i,m]of this.far[key]||[])this.farM.setMatrixAt(i,on?m:z);this.farM.instanceMatrix.needsUpdate=true}
   /* --- светофоры: общий такт 26 секунд --- */
-  signals(){for(const n of nodes){if(n.k!=='x'&&n.k!=='r')continue;const c=n.e.length;if(c<3)continue;if(n.k==='x'&&n.i%2&&n.j%2)continue;n.tl=1;n.off=(hash(n.x,n.z)%13);const ix=n.k==='x'?hw(n.i):14,jz=n.k==='x'?hw(n.j):14;for(const[ax,sx,sz,ry]of[['z',-1,-1,Math.PI],['z',1,1,0],['x',1,-1,Math.PI/2],['x',-1,1,-Math.PI/2]])this.tl.push({n,ax,x:n.x+sx*(ix+1),z:n.z+sz*(jz+1),ry})}
-    const g=new THREE.CircleGeometry(.13,12);this.tlM=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial({toneMapped:false}),this.tl.length*6);this.tlM.frustumCulled=false;const d=new THREE.Object3D();this.tl.forEach((t,i)=>{for(let h=0;h<2;h++)for(let k=0;k<3;k++){const lx=h?-4:0,y=(h?4.72:3.1)+.17+(2-k)*.33,c=Math.cos(t.ry),s=Math.sin(t.ry),lz=.14;d.position.set(t.x+lx*c+lz*s,y,t.z-lx*s+lz*c);d.rotation.set(0,t.ry,0);d.updateMatrix();this.tlM.setMatrixAt(i*6+h*3+k,d.matrix);this.tlM.setColorAt(i*6+h*3+k,new THREE.Color(0,0,0))}});this.scene.add(this.tlM);this.tlS=-1}
+  signals(){for(const n of nodes){if(n.k==='s'){if(n.e.length<3||!n.L.some(l=>l.t!=='st'))continue;n.tl=1;n.off=hash(n.x|0,n.z|0)%13;for(const l of n.L){/* столб справа перед стоп-линией */const w=l.w+1.1,r=n.r+1.4;this.tl.push({n,ax:n.ax[l.k],e:l.k,x:n.x+l.dx*r+l.dz*w,z:n.z+l.dz*r-l.dx*w,ry:Math.atan2(l.dx,l.dz)})}continue}if(n.k!=='x'&&n.k!=='r')continue;const c=n.e.length;if(c<3)continue;if(n.k==='x'&&n.i%2&&n.j%2)continue;n.tl=1;n.off=(hash(n.x,n.z)%13);const ix=n.k==='x'?hw(n.i):14,jz=n.k==='x'?hw(n.j):14;for(const[ax,sx,sz,ry]of[['z',-1,-1,Math.PI],['z',1,1,0],['x',1,-1,Math.PI/2],['x',-1,1,-Math.PI/2]])this.tl.push({n,ax,x:n.x+sx*(ix+1),z:n.z+sz*(jz+1),ry})}
+    const g=new THREE.CircleGeometry(.13,12);this.tlM=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial({toneMapped:false}),this.tl.length*6);this.tlM.frustumCulled=false;const d=new THREE.Object3D();this.tl.forEach((t,i)=>{for(let h=0;h<2;h++)for(let k=0;k<3;k++){const lx=h?-4:0,y=(h?4.72:3.1)+.17+(2-k)*.33,c=Math.cos(t.ry),s=Math.sin(t.ry),lz=.14;d.position.set(t.x+lx*c+lz*s,y,t.z-lx*s+lz*c);d.rotation.set(0,t.ry,0);d.updateMatrix();this.tlM.setMatrixAt(i*6+h*3+k,d.matrix);this.tlM.setColorAt(i*6+h*3+k,new THREE.Color(0,0,0))}});this.scene.add(this.tlM);this.tlS=-1;timers(this)}
   /* 0 красный, 1 жёлтый, 2 зелёный */
   light(n,ax,t){if(n.force&&n.force.until>t)return n.force.ax===ax?2:0;const q=((t+n.off)%26+26)%26,a=q<11?2:q<13?1:0,b=q<13?0:q<24?2:1;return ax==='z'?a:b}
-  updSignals(t){const s=Math.floor(t*2);if(s===this.tlS)return;this.tlS=s;const c=new THREE.Color(),on=['#ff2a1a','#ffc21a','#25e06a'],of=['#2a0503','#2a2003','#032a10'];this.tl.forEach((q,i)=>{const v=this.light(q.n,q.ax,t);if(v===q.v)return;q.v=v;for(let h=0;h<2;h++)for(let k=0;k<3;k++)this.tlM.setColorAt(i*6+h*3+k,c.set(k===v?on[k]:of[k]))});this.tlM.instanceColor.needsUpdate=true}
+  updSignals(t){updTimers(this,t);const s=Math.floor(t*2);if(s===this.tlS)return;this.tlS=s;const c=new THREE.Color(),on=['#ff2a1a','#ffc21a','#25e06a'],of=['#2a0503','#2a2003','#032a10'];this.tl.forEach((q,i)=>{const v=this.light(q.n,q.ax,t);if(v===q.v)return;q.v=v;for(let h=0;h<2;h++)for(let k=0;k<3;k++)this.tlM.setColorAt(i*6+h*3+k,c.set(k===v?on[k]:of[k]))});this.tlM.instanceColor.needsUpdate=true}
   /* --- ячейки --- */
   edgeT(k){return edges[k].t}
   key(x,z){return[Math.floor((x+H)/P),Math.floor((z+H)/P)]}
   build(i,j){const k=i+','+j;let c=this.cells.get(k);if(c)return c;c={i,j,k,ins:{},g:new THREE.Group(),n:new THREE.Group(),s:new THREE.Group(),first:!this.done?.has(k),meshes:[],x:line(i)+P/2,z:line(j)+P/2};(this.done||(this.done=new Set())).add(k);this.cells.set(k,c);c.g.add(c.s);c.bk=i>=0&&i<N&&j>=0&&j<N?block(i,j).k:'';
     const B=new Batch(this.M),I=new Batch(this.M.inside),X=new Ctx(this,c,B,I,rng(hash(i,j)+9));if(c.first){B.rec=[];I.rec=[]}
-    if(i>=0&&i<N&&j>=0&&j<N){const b=block(i,j);cityGround(X,b);X.no=infillRects(b.k).map(q=>[q[0]+b.cx,q[1]+b.cz,q[2],q[3]]);(BLOCK[b.k]||BLOCK.RES)(X,b);const no=X.no;X.no=null;infill(X,b);X.no=no}else outer(X,i,j);
+    if(i>=0&&i<N&&j>=0&&j<N){const b=block(i,j);cityGround(X,b);X.no=infillRects(b.k).map(q=>[q[0]+b.cx,q[1]+b.cz,q[2],q[3]]);(BLOCK[b.k]||BLOCK.RES)(X,b);const no=X.no;X.no=null;infill(X,b);X.no=no}else outer(X,i,j);camCell(X,line(i),line(j));
     for(const t of this.tl)if(Math.floor((t.x+H)/P)===i&&Math.floor((t.z+H)/P)===j){X.in('tl',t.x,this.base(t.x,t.z),t.z,1,t.ry);if(c.first)this.addCol(t.x,t.z,.3,.3,0,0,5)}
     if(c.first){this.solidify(B.rec.concat(I.rec));B.rec=I.rec=null}B.build(c.g);I.build(c.n,{shadow:false});const o=new THREE.Object3D();for(const t in c.ins){const a=c.ins[t],n=a.length/5,p=this.PR[t];for(const m in p){const im=new THREE.InstancedMesh(p[m],this.M[m],n);for(let q=0;q<n;q++){o.position.set(a[q*5],a[q*5+1],a[q*5+2]);o.rotation.set(0,a[q*5+4],0);o.scale.setScalar(a[q*5+3]);o.updateMatrix();im.setMatrixAt(q,o.matrix)}im.castShadow=!['lamp','glass'].includes(m);im.receiveShadow=true;im.computeBoundingSphere();im.matrixAutoUpdate=false;(FINE.has(m)?c.s:c.g).add(im)}}
     /* мелочи квартала отдельно: вдали их не рисуем, дома и земля остаются */for(const m of[...c.g.children])if(m!==c.s&&!m.isMesh)c.s.add(m);if(!KEEP.has(c.bk))for(const m of[...c.g.children])if(m!==c.s&&FINE.has(MN(this.M,m.material)))c.s.add(m);
@@ -122,7 +122,7 @@ export class Ctx{
   in(k,x,y,z,s,ry){if(this.no&&this.out(x,z))return;this.W.inst(this.cell,k,x,y,z,s,ry)}
   col(x,z,w,d,ry,y0,y1,o){if(this.f)return this.W.addCol(x,z,w,d,ry,y0,y1,o)}
   solid(k,x,y,z,w,h,d,c,o={}){this.B.box(k,x,y,z,w,h,d,c,o);this.col(x,z,w,d,o.ry||0,y,y+h,o.co)}
-  far(x,y,z,w,h,d,ry,c){if(this.f)this.W.farBox(this.cell.k,x,y,z,w,h,d,ry,c)}
+  far(x,y,z,w,h,d,ry,c){if(this.f&&!this.nf)this.W.farBox(this.cell.k,x,y,z,w,h,d,ry,c)}
   act(o){o.cell=this.cell;this.W.acts.push(o);return o}
   npc(o){o.cell=this.cell;this.W.npcs.push(o);return o}
   bot(o){o.cell=this.cell;this.W.bots.push(o);return o}
