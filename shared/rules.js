@@ -154,6 +154,7 @@ const A={
  ccgift(p,d){const g=CCGIFT[num(d.i,0,9)|0],q=p.cc;if(!g||!q)return'bad';if(q.n<g[1])return'coin';if(!bagAdd(p,g[0]))return'bag';q.n-=g[1];return{}},
  /* новый год: помощь бригаде и подарок раз в день */
  nyhelp(p,d,c){if(c.now-(p.nyT||0)<40e3)return'fast';p.nyT=c.now;p.xp+=15;cnt(p,'nyh');return{sum:earn(p,50,n3('Помощь новогодней бригаде','Yangi yil brigadasiga yordam','Helping the holiday crew'),c)}},
+ catch(p,d,c){if(p.jail)return'jailed';if(c.now-(p.ctT||0)<35e3)return'fast';p.ctT=c.now;p.xp+=20;cnt(p,'catch');return{sum:earn(p,90,n3('Награда за поимку вора','O‘g‘rini ushlagani uchun mukofot','Reward for catching a thief'),c)}},
  nygift(p,d,c){const t=today(c.now);if(p.nyG===t)return'nyg';p.nyG=t;p.xp+=20;return{sum:earn(p,150,n3('Подарок Деда Мороза','Qorbobo sovg‘asi','A present from Santa'),c)}},
  viol(p,d,c){const v=VIOL[d.k]&&Object.hasOwn(VIOL,d.k)?VIOL[d.k]:null;if(!v)return'bad';if(c.now-(p.vT||0)<3e3)return'fast';p.vT=c.now;const t=Math.min(v[1],p.bank+p.cash),b=Math.min(t,p.cash);p.cash-=b;p.bank-=t-b;log(p,n3('Штраф YPX: '+v[0][0].toLowerCase(),'YPX jarimasi: '+v[0][1].toLowerCase(),'YPX fine: '+v[0][2].toLowerCase()),-t,c);cnt(p,'viol');return{sum:t}},
  /* машинист: оплата за точную остановку */mstop(p,d,c){if(c.now-(p.mtT||0)<25e3)return'fast';p.mtT=c.now;p.xp+=8;cnt(p,'mstop');return{sum:earn(p,35+num(d.q,0,100)*.55,n3('Машинист метро','Metro mashinisti','Metro driver'),c)}},
