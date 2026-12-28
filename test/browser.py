@@ -147,7 +147,7 @@ async def gov(b,u):
     g=await game(b,u);await g.evaluate(src('t_gov.js'));r=await g.evaluate('govTest()');T('дворец, IT-парк, кортеж, вертолёт, флаги, автобусы',not r['bad'],r);await fin(g)
     g=await game(b,u);await g.evaluate(src('t_sos.js'));r=await g.evaluate('sosTest()');T('служба 112: все выезды',not r['bad'],r);await fin(g)
 async def serg(b,u):
-    for f in('t_serg.js','t_ypx.js'):
+    for f in('t_serg.js','t_ypx.js','t_coddy.js'):
         g=await game(b,u);r=await g.evaluate(open(R+'/test/'+f).read())
         for n,c,x in r: T(n,c,x)
         await fin(g)

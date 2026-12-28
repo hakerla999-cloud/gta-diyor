@@ -5,11 +5,11 @@ import{Batch,merged}from'./geo.js';
 import{P,N,H,AV,ST,SW,hw,line,block,rng,hash,nodes,edges,MROAD,WID,PLOTS,METRO}from'../shared/layout.js';
 import{BLOCK,outer,metro,infill,infillRects}from'./blocks.js';
 import{PREF,prefGeo,prefBoxes}from'./prefabs.js';
-import{U}from'./tex.js';import{sergFar}from'./serg.js';import{timers,updTimers,camCell}from'./ypx.js';
+import{U}from'./tex.js';import{sergFar}from'./serg.js';import{timers,updTimers,camCell}from'./ypx.js';import{NY,nyProtos,nyCell}from'./ny.js';import{portalCell}from'./tunnel.js';
 const LK=i=>i===2||i===4||i===6;
 const CS=24,kk=(x,z)=>Math.floor(x/CS)*8192+Math.floor(z/CS);
 export const DR=[3,5,8];
-const FINE=new Set(['metal','mark','matte','pool','gloss','lamp','fabric','sign','glow','wood']),KEEP=new Set(['TVT','STD','UZB','REG','CST','BAZ','HAL']),MN=(M,m)=>{let k=MNS.get(m);if(k===undefined){k=Object.keys(M).find(q=>M[q]===m)||'';MNS.set(m,k)}return k},MNS=new Map();
+const FINE=new Set(['metal','mark','matte','pool','gloss','lamp','fabric','sign','glow','wood','twk']),KEEP=new Set(['TVT','STD','UZB','REG','CST','BAZ','HAL']),MN=(M,m)=>{let k=MNS.get(m);if(k===undefined){k=Object.keys(M).find(q=>M[q]===m)||'';MNS.set(m,k)}return k},MNS=new Map();
 /* ---------- высота гор ---------- */
 const MX0=-1000,MZ0=-1400,MC=5,MW=401,MH=147;let HM=null;
 function heights(){
@@ -25,7 +25,7 @@ export function terrain(x,z){if(x>4e3)return 0;if(z<-690&&x>MX0&&x<-MX0&&z>MZ0){
 const SOFT=new Set(['shopF','flagU','mark','pool','leaf','palm','fir','water','far','asphalt','grass','sand','dirt','walk','sign']);
 /* ---------- мир ---------- */
 export class World{
-  constructor(scene,M,Q){Object.assign(this,{scene,M,Q});heights();this.col=new Map();this.sf=new Map();this.holes=[];this.cells=new Map();this.doors=[];this.gates=[];this.acts=[];this.npcs=[];this.bots=[];this.ways=[];this.lights=[];this.stops=[];this.parked=[];this.spots=[];this.belts=[];this.movers=[];this.dyn=[];this.tl=[];this.stamp=0;this.RS=[36,50,74][Q];U.rs.value=this.RS;this.protos();this.backdrop();this.signals()}
+  constructor(scene,M,Q){Object.assign(this,{scene,M,Q});heights();this.col=new Map();this.sf=new Map();this.holes=[];this.cells=new Map();this.doors=[];this.gates=[];this.acts=[];this.npcs=[];this.bots=[];this.ways=[];this.lights=[];this.stops=[];this.parked=[];this.spots=[];this.belts=[];this.movers=[];this.dyn=[];this.tl=[];this.stamp=0;this.RS=[36,50,74][Q];U.rs.value=this.RS;this.protos();nyProtos(this);this.backdrop();this.signals()}
   /* --- столкновения --- */
   addCol(x,z,w,d,ry=0,y0=0,y1=4,o={}){const c={x,z,hw:w/2,hd:d/2,c:Math.cos(ry),s:Math.sin(ry),ry,y0,y1,on:true,q:0,...o};const r=Math.hypot(w,d)/2;c.k=[];for(let a=Math.floor((x-r)/CS);a<=Math.floor((x+r)/CS);a++)for(let b=Math.floor((z-r)/CS);b<=Math.floor((z+r)/CS);b++){const k=a*8192+b;let l=this.col.get(k);if(!l)this.col.set(k,l=[]);l.push(c);c.k.push(k)}return c}
   delCol(c){for(const k of c.k){const l=this.col.get(k),i=l?.indexOf(c);if(i>=0)l.splice(i,1)}}
@@ -88,7 +88,7 @@ export class World{
   farBox(key,x,y,z,w,h,d,ry,col){if(this.dump){this.dump.push([+x.toFixed(2),+y.toFixed(2),+z.toFixed(2),+w.toFixed(2),+h.toFixed(2),+d.toFixed(2),+ry.toFixed(4),col]);return}if(this.farN>=1500||this.known?.has(key))return;const i=this.farN++,m=new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),ry),new THREE.Vector3(w,h,d));(this.far[key]||(this.far[key]=[])).push([i,m]);this.farM.setMatrixAt(i,m);this.farM.setColorAt(i,new THREE.Color(col));this.farM.count=this.farN;this.farM.instanceMatrix.needsUpdate=true;this.farM.instanceColor.needsUpdate=true}
   farShow(key,on){sergFar(key,on);const z=new THREE.Matrix4().makeScale(0,0,0);for(const[i,m]of this.far[key]||[])this.farM.setMatrixAt(i,on?m:z);this.farM.instanceMatrix.needsUpdate=true}
   /* --- светофоры: общий такт 26 секунд --- */
-  signals(){for(const n of nodes){if(n.k==='s'){if(n.e.length<3||!n.L.some(l=>l.t!=='st'))continue;n.tl=1;n.off=hash(n.x|0,n.z|0)%13;for(const l of n.L){/* столб справа перед стоп-линией */const w=l.w+1.1,r=n.r+1.4;this.tl.push({n,ax:n.ax[l.k],e:l.k,x:n.x+l.dx*r+l.dz*w,z:n.z+l.dz*r-l.dx*w,ry:Math.atan2(l.dx,l.dz)})}continue}if(n.k!=='x'&&n.k!=='r')continue;const c=n.e.length;if(c<3)continue;if(n.k==='x'&&n.i%2&&n.j%2)continue;n.tl=1;n.off=(hash(n.x,n.z)%13);const ix=n.k==='x'?hw(n.i):14,jz=n.k==='x'?hw(n.j):14;for(const[ax,sx,sz,ry]of[['z',-1,-1,Math.PI],['z',1,1,0],['x',1,-1,Math.PI/2],['x',-1,1,-Math.PI/2]])this.tl.push({n,ax,x:n.x+sx*(ix+1),z:n.z+sz*(jz+1),ry})}
+  signals(){for(const n of nodes){if(n.k==='s'){if(n.e.length<3&&!n.px)continue;n.tl=1;n.off=hash(n.x|0,n.z|0)%13;for(const l of n.L){/* столб справа перед стоп-линией */const w=l.w+1.1,r=n.r+1.4;this.tl.push({n,ax:n.ax[l.k],e:l.k,x:n.x+l.dx*r+l.dz*w,z:n.z+l.dz*r-l.dx*w,ry:Math.atan2(l.dx,l.dz)})}continue}if(n.k!=='x'&&n.k!=='r')continue;const c=n.e.length;if(c<3)continue;if(n.k==='x'&&n.i%2&&n.j%2)continue;n.tl=1;n.off=(hash(n.x,n.z)%13);const ix=n.k==='x'?hw(n.i):14,jz=n.k==='x'?hw(n.j):14;for(const[ax,sx,sz,ry]of[['z',-1,-1,Math.PI],['z',1,1,0],['x',1,-1,Math.PI/2],['x',-1,1,-Math.PI/2]])this.tl.push({n,ax,x:n.x+sx*(ix+1),z:n.z+sz*(jz+1),ry})}
     const g=new THREE.CircleGeometry(.13,12);this.tlM=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial({toneMapped:false}),this.tl.length*6);this.tlM.frustumCulled=false;const d=new THREE.Object3D();this.tl.forEach((t,i)=>{for(let h=0;h<2;h++)for(let k=0;k<3;k++){const lx=h?-4:0,y=(h?4.72:3.1)+.17+(2-k)*.33,c=Math.cos(t.ry),s=Math.sin(t.ry),lz=.14;d.position.set(t.x+lx*c+lz*s,y,t.z-lx*s+lz*c);d.rotation.set(0,t.ry,0);d.updateMatrix();this.tlM.setMatrixAt(i*6+h*3+k,d.matrix);this.tlM.setColorAt(i*6+h*3+k,new THREE.Color(0,0,0))}});this.scene.add(this.tlM);this.tlS=-1;timers(this)}
   /* 0 красный, 1 жёлтый, 2 зелёный */
   light(n,ax,t){if(n.force&&n.force.until>t)return n.force.ax===ax?2:0;const q=((t+n.off)%26+26)%26,a=q<11?2:q<13?1:0,b=q<13?0:q<24?2:1;return ax==='z'?a:b}
@@ -98,8 +98,8 @@ export class World{
   key(x,z){return[Math.floor((x+H)/P),Math.floor((z+H)/P)]}
   build(i,j){const k=i+','+j;let c=this.cells.get(k);if(c)return c;c={i,j,k,ins:{},g:new THREE.Group(),n:new THREE.Group(),s:new THREE.Group(),first:!this.done?.has(k),meshes:[],x:line(i)+P/2,z:line(j)+P/2};(this.done||(this.done=new Set())).add(k);this.cells.set(k,c);c.g.add(c.s);c.bk=i>=0&&i<N&&j>=0&&j<N?block(i,j).k:'';
     const B=new Batch(this.M),I=new Batch(this.M.inside),X=new Ctx(this,c,B,I,rng(hash(i,j)+9));if(c.first){B.rec=[];I.rec=[]}
-    if(i>=0&&i<N&&j>=0&&j<N){const b=block(i,j);cityGround(X,b);X.no=infillRects(b.k).map(q=>[q[0]+b.cx,q[1]+b.cz,q[2],q[3]]);(BLOCK[b.k]||BLOCK.RES)(X,b);const no=X.no;X.no=null;infill(X,b);X.no=no}else outer(X,i,j);camCell(X,line(i),line(j));
-    for(const t of this.tl)if(Math.floor((t.x+H)/P)===i&&Math.floor((t.z+H)/P)===j){X.in('tl',t.x,this.base(t.x,t.z),t.z,1,t.ry);if(c.first)this.addCol(t.x,t.z,.3,.3,0,0,5)}
+    if(i>=0&&i<N&&j>=0&&j<N){const b=block(i,j);cityGround(X,b);X.no=infillRects(b.k).map(q=>[q[0]+b.cx,q[1]+b.cz,q[2],q[3]]);(BLOCK[b.k]||BLOCK.RES)(X,b);const no=X.no;X.no=null;infill(X,b);X.no=no}else outer(X,i,j);camCell(X,line(i),line(j));nyCell(X,line(i),line(j));portalCell(X,line(i),line(j));
+    for(const t of this.tl)if(Math.floor((t.x+H)/P)===i&&Math.floor((t.z+H)/P)===j){X.in('tl',t.x,this.base(t.x,t.z),t.z,1,t.ry);if(NY)X.in('nytl',t.x,this.base(t.x,t.z),t.z,1,t.ry);if(c.first)this.addCol(t.x,t.z,.3,.3,0,0,5)}
     if(c.first){this.solidify(B.rec.concat(I.rec));B.rec=I.rec=null}B.build(c.g);I.build(c.n,{shadow:false});const o=new THREE.Object3D();for(const t in c.ins){const a=c.ins[t],n=a.length/5,p=this.PR[t];for(const m in p){const im=new THREE.InstancedMesh(p[m],this.M[m],n);for(let q=0;q<n;q++){o.position.set(a[q*5],a[q*5+1],a[q*5+2]);o.rotation.set(0,a[q*5+4],0);o.scale.setScalar(a[q*5+3]);o.updateMatrix();im.setMatrixAt(q,o.matrix)}im.castShadow=!['lamp','glass'].includes(m);im.receiveShadow=true;im.computeBoundingSphere();im.matrixAutoUpdate=false;(FINE.has(m)?c.s:c.g).add(im)}}
     /* мелочи квартала отдельно: вдали их не рисуем, дома и земля остаются */for(const m of[...c.g.children])if(m!==c.s&&!m.isMesh)c.s.add(m);if(!KEEP.has(c.bk))for(const m of[...c.g.children])if(m!==c.s&&FINE.has(MN(this.M,m.material)))c.s.add(m);
     this.scene.add(c.g,c.n);c.n.visible=false;this.farShow(k,false);this.onCell?.(c,true);return c}
@@ -130,7 +130,7 @@ export class Ctx{
   room(x,z,R,fn,o={}){const c=this.cell,L=c.rooms||(c.rooms=[]);L.push({...o,x,z,R,fn,k:(c.k??'')+':'+L.length,seed:hash(x*10|0,z*10|0)+3})}
   light(x,y,z,c='#ffe2b8',p=14,o={}){this.W.lights.push({x,y,z,c,p,cell:this.cell,...o})}
   tree(k,x,z,s=1,y){if(this.no&&this.out(x,z)){this.r();this.r();return}this.in(k,x,y??this.W.base(x,z),z,s*(.85+this.r()*.35),this.r()*6.3);this.col(x,z,.5,.5,0,0,4)}
-  lamp(x,z,ry){const y=this.W.base(x,z);this.in('lamp',x,y,z,1,ry);this.col(x,z,.25,.25,0,0,7);this.light(x+Math.sin(ry)*1.75,y+4.9,z+Math.cos(ry)*1.75,'#ffd9a0',19,{street:1});this.pool(x+Math.sin(ry)*2,y,z+Math.cos(ry)*2,13)}
+  lamp(x,z,ry){const y=this.W.base(x,z);this.in('lamp',x,y,z,1,ry);if(NY)this.in('nylamp',x,y,z,1,ry);this.col(x,z,.25,.25,0,0,7);this.light(x+Math.sin(ry)*1.75,y+4.9,z+Math.cos(ry)*1.75,'#ffd9a0',19,{street:1});this.pool(x+Math.sin(ry)*2,y,z+Math.cos(ry)*2,13)}
   pool(x,y,z,s){this.B.quad('pool',[x-s/2,y+.05,z+s/2],[x+s/2,y+.05,z+s/2],[x+s/2,y+.05,z-s/2],[x-s/2,y+.05,z-s/2])}
   frame(x,z,ry=0,y=0){return new Frame(this,x,z,ry,y)}
 }

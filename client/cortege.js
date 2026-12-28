@@ -20,7 +20,7 @@ export class Gov{
   lead(){return this.c?.cars[0]}
   limo(){const c=this.c;return this.role==='driver'&&this.e?.V?this.e.V:c?.cars[2]}
   /* рядом с игроком кортеж выходит на дорогу по расписанию города */
-  sched(){const G=this.G,f=G.focus,L=this.legs();if(G.calm||f.y<-2)return;const S=[L[0].sec*1.1,L[1].sec*1.1],T=S[0]+STAY[0]+S[1]+STAY[1];let u=(G.serverNow()/1000)%T,n=0;if(u>S[0]+STAY[0]){u-=S[0]+STAY[0];n=1}const q=L[n],B=lanePos(edges[q.B.k],q.B.d,q.B.lane,q.B.s);if(u>=S[n]){const D0=Math.hypot(B.x-f.x,B.z-f.z);if(D0<230&&(D0>90||!G.inView?.(B.x,1,B.z)))this.spawn(1-n,{...q.B},STAY[n]-(u-S[n])+4);return}const A=this.spot(q,u/S[n]*q.len);if(!A)return;const p=lanePos(edges[A.k],A.d,A.lane,A.s),d=Math.hypot(p.x-f.x,p.z-f.z);if(d>225||d<75||d<130&&G.inView?.(p.x,1,p.z))return;this.spawn(n,A)}
+  sched(){const G=this.G,f=G.focus,L=this.legs();if(G.calm||f.y<-2||G.jobs.run?.id==='pres')return;const S=[L[0].sec*1.1,L[1].sec*1.1],T=S[0]+STAY[0]+S[1]+STAY[1];let u=(G.serverNow()/1000)%T,n=0;if(u>S[0]+STAY[0]){u-=S[0]+STAY[0];n=1}const q=L[n],B=lanePos(edges[q.B.k],q.B.d,q.B.lane,q.B.s);if(u>=S[n]){const D0=Math.hypot(B.x-f.x,B.z-f.z);if(D0<230&&(D0>90||!G.inView?.(B.x,1,B.z)))this.spawn(1-n,{...q.B},STAY[n]-(u-S[n])+4);return}const A=this.spot(q,u/S[n]*q.len);if(!A)return;const p=lanePos(edges[A.k],A.d,A.lane,A.s),d=Math.hypot(p.x-f.x,p.z-f.z);if(d>225||d<75||d<130&&G.inView?.(p.x,1,p.z))return;this.spawn(n,A)}
   /* ---------- ход кортежа ---------- */
   convoy(dt){const G=this.G,c=this.c,L=this.legs(),ld=c.cars[0];c.g+=dt;if(!this.role&&D(ld,G.focus)>330||c.cars.some(a=>a&&!G.traffic.a.includes(a))){if(this.role)this.end(0);return this.drop()}
     for(const a of c.cars)if(a)G.pilot.near(a);
