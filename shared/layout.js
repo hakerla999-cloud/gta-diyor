@@ -74,7 +74,7 @@ export const PORT=(()=>{const f=(x,z,x0,z0,w)=>{const l=Math.hypot(x-x0,z-z0);re
 /* службы Сергели: [ключ, x, z, поворот, ширина, глубина, что внутри, значок] */
 export const SVC=[['s_bank',8063.6,-1915,.491,18,12,'bank','🏦'],['s_clin',8032.8,-1903,.491,24,12,'heal','🏥'],['s_fuel',7898.3,-2006.1,5.498,22,15,'fuel','⛽'],['s_taxi',8121,-1901.3,3.632,16,9,'taxi','🚕'],['s_ypx',8501.4,-1194.4,2.062,16,11,'ypx','👮'],['s_tune',8646.7,-2346.9,5.203,26,14,'tune','🔧'],['s_deal',8674.8,-2287.9,5.203,30,18,'deal','🚗'],['s_fuel2',8384,-454.7,3.632,22,15,'fuel','⛽'],['s_bank2',8406.3,-466.5,3.632,18,12,'bank','🏦'],['s_gym',7969.5,-1331.5,.491,22,14,'gym','💪']];
 for(const[k,x,z,ry,w,d,t,i]of SVC)PLACES[k]={p:[x+Math.sin(ry)*(d/2+3),z+Math.cos(ry)*(d/2+3)],i,n:'p_'+k,r:1};
-Object.assign(PLACES,{tun:{p:[-1000,423],i:'🛣️',n:'p_tun'},s_tun:{p:[SERG.x+119,SERG.z-1081],i:'🛣️',n:'p_s_tun',r:1},thief:{p:[find('BAZ').cx+44,find('BAZ').cz-12],i:'🕶️',n:'p_thief'},cust:{p:[-818,308],i:'🛃',n:'p_cust'}});
+Object.assign(PLACES,{elka:{p:[line(4)+60,line(4)+88],i:'🎄',n:'p_elka'},tun:{p:[-1000,423],i:'🛣️',n:'p_tun'},s_tun:{p:[SERG.x+119,SERG.z-1081],i:'🛣️',n:'p_s_tun',r:1},thief:{p:[find('BAZ').cx+44,find('BAZ').cz-12],i:'🕶️',n:'p_thief'},cust:{p:[-818,308],i:'🛃',n:'p_cust'}});
 export const WID={av:AV,st:ST,hw:14,dr:3,mt:4.5,mb:15},LANES={av:2,st:1,hw:3,dr:1,mt:1,mb:2},VMAX={av:60,st:40,hw:100,dr:25,mt:50,mb:70};/* светофор: какая ось у этой улицы */export const axOf=(n,e,ry)=>n.ax?.[e]??(Math.abs(Math.sin(ry))>.7?'x':'z');
 /* кратчайший путь по дорогам */
 const npos=i=>[nodes[i].x,nodes[i].z];
