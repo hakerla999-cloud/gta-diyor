@@ -1,4 +1,5 @@
 // GTA DIYOR PRO 2026 — start and main loop: player, camera, cars, light. Independent fan project, original world and models.
+import{quote,market}from'../shared/market.js';
 import * as THREE from 'three';
 import{makeMaterials,U}from'./tex.js';
 import{Sky,WX}from'./sky.js';
@@ -83,7 +84,8 @@ G.engine=on=>{const V=G.V;if(!V)return;on=on??!V.on;if(on&&V.car.fuel<=0)return 
 G.gear=g=>{const V=G.V;if(!V)return;if(G.ent?.show)return G.toast(['Это машина салона. Возьми тест-драйв или купи её','Bu salon mashinasi. Test-drayv ol yoki sotib ol','This is a showroom car. Take a test drive or buy it']);if(!V.on)return G.toast(['Заведи машину: E','Mashinani yoq: E','Start the engine: E']);if(V.setGear(g)){AU.sfx('gear');G.ck.gear(g);G.ui.gear?.()}else G.toast(['Сначала остановись','Avval to‘xta','Stop first'])};
 G.saveCar=f=>{const e=G.ent;if(!e||e.kind!=='own')return;const V=e.V;if(!f&&V.km-(e.km0||0)<.4&&Math.abs((e.d0||0)-V.car.dmg)<6)return;e.km0=V.km;e.d0=V.car.dmg;G.act('cstate',{id:V.car.id,fuel:V.car.fuel,dmg:V.car.dmg,km:V.km},1)};
 /* ---------- деньги и вещи: всё через общие правила ---------- */
-G.act=async(a,d={},quiet)=>{let r;if(G.net?.auth){r=await G.net.call('act',{a,d});if(r.p)for(const k in r.p)G.p[k]=r.p[k]}else{r=act(G.p,a,d,{now:Date.now(),cfg:G.admCfg});if(r.ok)G.saveSolo()}if(r.err&&!quiet){AU.sfx('err');G.toast(ERR[r.err]||r.err,'err')}if(r.ok){G.ui?.money();G.jobs?.check()}return r};
+G.mkt=async(s,tf)=>G.net?.auth?G.net.call('mkt',{s,tf}):{ok:1,...market(20270101,s,tf,Date.now())};
+G.act=async(a,d={},quiet)=>{let r;if(G.net?.auth){r=await G.net.call('act',{a,d});if(r.p)for(const k in r.p)G.p[k]=r.p[k]}else{r=act(G.p,a,d,{now:Date.now(),cfg:G.admCfg,px:s=>quote(20270101,s,Date.now())});if(r.ok)G.saveSolo()}if(r.err&&!quiet){AU.sfx('err');G.toast(ERR[r.err]||r.err,'err')}if(r.ok){G.ui?.money();G.jobs?.check()}return r};
 G.saveSolo=()=>{clearTimeout(G.sT);G.sT=setTimeout(()=>{try{localStorage.setItem('gta.solo',JSON.stringify(G.p))}catch{}},250)};
 G.save=()=>{G.saveCar(1);if(!G.net?.auth&&G.p)try{localStorage.setItem('gta.solo',JSON.stringify(G.p));localStorage.setItem('gta.pos',JSON.stringify({x:G.P?.x,z:G.P?.z}))}catch{}};
 /* ---------- навигатор и места ---------- */

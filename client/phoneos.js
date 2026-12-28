@@ -28,7 +28,7 @@ export const PI_={
  back:S('<path d="M9 7h8a4 4 0 0 1 0 8h-6M12 4L8.5 7.5 12 11"/>',20)};
 const I=PI_;
 /* приложения, которым нужен интернет */
-export const NET=new Set(['market','bank','taxi','social','news','weather','friends','msg','biz']);
+export const NET=new Set(['market','bank','taxi','social','news','weather','friends','msg','biz','trade']);
 export const DEF={auto:60,lkn:'all',face:0,fp:0,wifi:1,data:1,gps:1,air:0,dnd:0,bri:1};
 export const FRAME={olma:['#2b2b2d','#e6e3dd','#3f4c5c','#c9b8a3','#f2d4d7','#9ec5d8','#b9b4ab'],yulduz:['#1f2226','#e9e6df','#3a4660','#b9a6e0','#9fc3a8','#d9c4a1','#5b6b7a']};
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
