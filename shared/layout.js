@@ -27,7 +27,7 @@ export const PLACES={
   village:{p:[-880,14],i:'🐑',n:'p_village'},mount:{p:[0,-662],i:'⛰️',n:'p_mount'},view:{p:[180,-1088],i:'🔭',n:'p_view'},highway:{p:[-628,150],i:'🛣️',n:'p_highway'}
 };
 /* 10 районов для быстрого перехода */
-export const MAPS=[['m_big','tower',0],['m_tash','bazaar',0],['m_under','ugp',0],['m_mount','view',1],['m_high','highway',1],['m_beach','beach',1],['m_neon','neon',0],['m_air','airport',1],['m_vill','village',1],['m_chal','chal',0]];
+export const MAPS=[['m_big','tower',0],['m_tash','bazaar',0],['m_under','ugp',0],['m_mount','view',1],['m_high','highway',1],['m_beach','beach',1],['m_neon','neon',0],['m_air','airport',1],['m_vill','village',1],['m_nova','nova',1],['m_chal','chal',0]];
 /* ---------- дороги ---------- */
 export const nodes=[],edges=[];
 const nd=(x,z,k='')=>{let i=nodes.findIndex(n=>Math.abs(n.x-x)<1&&Math.abs(n.z-z)<1);if(i<0){i=nodes.length;nodes.push({x,z,k,e:[]})}return i};
@@ -69,6 +69,11 @@ export const MLINE=(()=>{const a=SERG.L[1],l=Math.hypot(a,1);return{dx:a/l,dz:1/
  /* перекрёсток: размер по самой широкой улице; главная дорога — ось z, поперечная — ось x */
  for(const n of nodes){if(n.k!=='s')continue;const L=n.e.map(k=>{const e=edges[k],A=nodes[e.a]===n,p=A?e.pts[0]:e.pts[e.pts.length-1],q=A?e.pts[1]:e.pts[e.pts.length-2],l=Math.hypot(q[0]-p[0],q[1]-p[1]);return{k,w:W2[e.t],t:e.t,dx:(q[0]-p[0])/l,dz:(q[1]-p[1])/l}});n.L=L;n.r=n.px?4.5:L.length<2?0:Math.max(...L.map(l=>l.w))+(L.length>2?3:0);n.ax={};let m=[0,1],b=-9;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const c=-(L[i].dx*L[j].dx+L[i].dz*L[j].dz)*3+(L[i].w+L[j].w)*.12;if(c>b){b=c;m=[i,j]}}L.forEach((l,i)=>n.ax[l.k]=m.includes(i)?'z':'x')}}
 Object.assign(PLACES,Object.fromEntries([['s_home',[9,14],'🏠'],['s_school',[402,905],'🏫'],['s_coddy',[416,1759],'💻'],['s_avto',[385,-215],'🔩'],['s_bozor',[745,215],'🛒'],['s_park',[1400,1230],'🌳'],['s_shop',[-62,700],'🛍️'],...SERG.st.map(q=>['s_'+q[0],[SERG.L[0]+SERG.L[1]*q[2]+26,q[2]-14],'🚇'])].map(([k,p,i])=>[k,{p:[p[0]+SERG.x,p[1]+SERG.z],i,n:'p_'+k,r:1}])));
+/* новый район YANGI TEXNOPOLIS между аэропортом и морем: четыре улицы, выезд к пляжу и к аэропорту */
+{const e=(a,b,t='st')=>ed(nd(...a),nd(...b),t);e([800,190],[800,450]);e([800,450],[800,590]);e([800,590],[800,720]);e([800,450],[985,450]);e([800,590],[985,590]);e([800,720],[985,720]);e([985,450],[985,590]);e([985,590],[985,720]);e([480,720],[800,720])}
+Object.assign(PLACES,{fphone:{p:[862,470],c:[862,490],ry:Math.PI,i:'📲',n:'p_fphone'},fpc:{p:[928,470],c:[928,490],ry:Math.PI,i:'🖥️',n:'p_fpc'},fcar:{p:[892,694],c:[892,670],ry:0,i:'🏎️',n:'p_fcar'},moto:{p:[846,570],c:[846,556],i:'🏍️',n:'p_moto'},detail:{p:[928,574],c:[928,558],i:'🧽',n:'p_detail'},pets:{p:[846,606],c:[846,620],i:'🐶',n:'p_pets'},fm:{p:[925,606],c:[925,620],i:'📻',n:'p_fm'},air:{p:[914,300],c:[890,300],i:'🚁',n:'p_air'},nova:{p:[770,585],i:'🏙️',n:'p_nova'}});
+/* площадки: вертолётные и стоянки самолётов */
+export const PADS={heli:[[958,262,1.57],[958,292,1.57],[946,430,0],[-1340,-463,0]],plane:[[1000,325,1.57],[1000,235,1.57]],run:{x:1060,z0:-350,z1:350}};
 /* туннель между двумя городами: ворота с каждой стороны */
 {const b=nd(-1010,430,'t');ed(nd(-RING,240),b,'av',[[-RING,240],[-745,268],[-890,348],[-1010,430]])}
 export const PORT=(()=>{const f=(x,z,x0,z0,w)=>{const l=Math.hypot(x-x0,z-z0);return{x,z,dx:(x-x0)/l,dz:(z-z0)/l,ry:Math.atan2(x-x0,z-z0),w}};return{C:f(-1010,430,-890,348,8),S:f(SERG.x+122,SERG.z-1091,SERG.x+94,SERG.z-1000,14)}})();

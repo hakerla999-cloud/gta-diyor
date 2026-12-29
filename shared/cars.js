@@ -46,8 +46,23 @@ CARS.bezak={...CARS.karvon,nm:'Bezak brigadasi',svc:1,col:'#e8761e',price:0};CAR
 CARS.fire={...CARS.karvon,nm:'O‘t o‘chirish',svc:1,col:'#c3161c',box:[5.6,2.45,2.1],livery:'fire',bar:1,price:0,top:115,acc:17};
 CARS.qutqar={...CARS.bahodir,nm:'Qutqaruv 112',svc:1,col:'#e8641b',bar:1,price:0};CARS.maxsus={...CARS.bahodir,nm:'Maxsus guruh',svc:1,L:5.6,H:2.08,col:'#1c2733',bar:1,price:0};CARS.evak={...CARS.yukchi,nm:'Evakuator',svc:1,L:4.9,W:1.8,H:2.05,wb:3.2,wr:.33,w0:2.1,w1:1.62,r1:.55,r0:.45,col:'#f0b429',bar:1,price:0,mass:2100};
 for(const[k,v]of Object.entries({lochin:2,xon:2,burgut:2,qaldirgoch:2,zamon:2,zamong:1,barsm:1,barsx:2,avant:2,oila:1,chaqmoq:1,shamol:1,davlat:2,bus:2,karvon:1,patrol:2,taxi:2}))CARS[k].ai=v;
+/* мотоциклы, вертолёты и самолёты: лежат в той же таблице, но не попадают в списки обычных машин */
+const Q_=(k,o)=>Object.defineProperty(CARS,k,{value:S(o),enumerable:false,writable:true}),MB=o=>({cls:'moto',sp:'moto',doors:2,L:2.08,W:.8,H:1.25,wb:1.4,wr:.31,gc:.16,fo:.34,yN:.8,yC:.92,yB:.8,yD:.8,yT:.8,w0:.4,w1:.2,r1:-.3,r0:-.8,drive:2,roof:'body',ai:0,...o}),AB=o=>({air:1,doors:2,wb:3,wr:.3,gc:.3,fo:1.5,yN:1.4,yC:1.6,yB:1.3,yD:1.3,yT:1.3,w0:1.4,w1:.6,r1:-1,r0:-1.4,drive:2,roof:'body',ai:0,grip:1,acc:6,...o});
+export const SPM={moto:['chigirtka','elektr','sahro','karvonm','lochinr'],heli:['ninachi','burgutx'],plane:['qaldir','sportp','jet']};
+Q_('chigirtka',MB({nm:'Chigirtka 150',st:'city',price:2600,top:115,acc:8.5,mass:125,cap:11,fuel:'gas',grip:.9,col:'#c2161b'}));
+Q_('elektr',MB({nm:'DYR Volt',st:'ev',price:7400,top:145,acc:4.6,mass:190,cap:16,fuel:'ev',grip:1,col:'#19b5bd'}));
+Q_('sahro',MB({nm:'Sahro 450',st:'enduro',price:8900,top:150,acc:5,mass:125,cap:12,fuel:'gas',grip:.95,wr:.345,H:1.34,gc:.3,col:'#e8761e'}));
+Q_('karvonm',MB({nm:'Karvon Cruiser',st:'cruiser',price:16500,top:180,acc:5.2,mass:290,cap:19,fuel:'gas',grip:.92,L:2.36,wb:1.62,fo:.38,col:'#14171b'}));
+Q_('lochinr',MB({nm:'Lochin R1000',st:'sport',price:28000,top:299,acc:2.9,mass:200,cap:17,fuel:'gas',grip:1.15,col:'#1f4fa3'}));
+Q_('ninachi',AB({nm:'Ninachi H1',cls:'heli',sp:'heli',price:145000,top:195,L:8.61,W:2.4,H:2.75,mass:1100,cap:180,fuel:'gas',col:'#c2161b',up:6}));
+Q_('burgutx',AB({nm:'Burgut H5 VIP',cls:'heli',sp:'heli',vip:1,price:390000,top:265,L:10.41,W:2.9,H:3.2,mass:2300,cap:420,fuel:'gas',col:'#14171b',up:8}));
+Q_('qaldir',AB({nm:'Qaldirg‘och 172',cls:'plane',sp:'plane',price:120000,top:235,L:8.31,W:11,H:2.75,mass:1100,cap:210,fuel:'gas',col:'#f4f3ee',vr:27,up:1}));
+Q_('sportp',AB({nm:'Lochin Aero',cls:'plane',sp:'plane',sport:1,price:215000,top:360,L:7.21,W:8.2,H:2.4,mass:850,cap:160,fuel:'gas',col:'#f0b429',vr:31,up:1.5}));
+Q_('jet',AB({nm:'DIOR Jet S',cls:'plane',sp:'plane',jet:1,price:690000,top:560,L:14.61,W:13,H:4.1,mass:6200,cap:1500,fuel:'gas',col:'#f4f6f7',vr:42,up:1.2}));
+/* по длине узнаём, что это летательный аппарат: ему нужна площадка, а не обочина */
+export const AIRLEN=new Map();
 export const CLS=['ev','sedan','hatch','family','cross','suv','sport','super','cabrio','lux','pickup','van','classic','truck','bus'];
-for(const k in CARS){const c=CARS[k];c.id=k;if(c.box){c.full=[c.L/2,c.L/2-.95-c.wb-1.75]}const f=c.full?[c.full[0],c.full[1]]:[c.L/2,-c.L/2];c.zf=f[0];c.zb=f[1];c.len=f[0]-f[1];c.cz=(f[0]+f[1])/2;c.hw=c.W/2;c.ax=[c.L/2-c.fo,c.L/2-c.fo-c.wb];if(c.box)c.H2=c.gc+.75+c.box[2]}
+const ALLSP=Object.values(SPM).flat();for(const k of[...Object.keys(CARS),...ALLSP]){const c=CARS[k];c.id=k;if(c.box){c.full=[c.L/2,c.L/2-.95-c.wb-1.75]}const f=c.full?[c.full[0],c.full[1]]:[c.L/2,-c.L/2];c.zf=f[0];c.zb=f[1];c.len=f[0]-f[1];c.cz=(f[0]+f[1])/2;c.hw=c.W/2;c.ax=[c.L/2-c.fo,c.L/2-c.fo-c.wb];if(c.air){AIRLEN.set(c.len,c.sp);c.hw=c.sp==='heli'?1.5:c.W/2}if(c.box)c.H2=c.gc+.75+c.box[2]}
 /* тюнинг: [ключ, название, цены ступеней] */
 export const TUNE={eng:[0,2500,6000,14000],brk:[0,1200,3000,7000],sus:[0,1100,2600,6000],tyr:[0,800,2200,5200],win:[0,650],bat:[0,1800,4200,9000],str:[0,700,1900,4000],spoil:[0,600,1400,3200],bump:[0,900,2100],skirt:[0,500,1200],hood:[0,700,1600],rim:[0,600,900,1200,1500,1900,2600],tint:[0,200,350,500],neon:[0,900,900,900,900,900,900],lamps:[0,500,800,1100],seat:[0,600,600,600,600,600],amb:[0,300,300,300,300,300,300],low:[0,500,900,1400],wheel:[0,400,700],scr:[0,400,400,400],ap:[0,6500]};
 export const PAINTS=['#f4f3ee','#14171b','#6b7278','#b9bec2','#1e6f8a','#1f4fa3','#0d2b52','#c2161b','#7c1420','#d9541e','#f0b429','#2f6b3f','#1d3a2c','#7fb0a6','#5b2a4c','#a77f52','#e7a6b5','#39434a'];

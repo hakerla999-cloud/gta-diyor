@@ -49,6 +49,9 @@ async def walls(b,u):
     for j in range(0,8):
         r=await g.evaluate('j=>wallScan(0,7,j,j,{seeds:SEEDS,n:3})',j);n+=r['cells'];h+=r['holes'];bad+=r['bad']
         if r['holes']: print('       ',r['top'][:3])
+    for i in(9,10,11):
+        r=await g.evaluate('i=>wallScan(i,i,7,9,{seeds:SEEDS,n:3,pad:30})',i);n+=r['cells'];h+=r['holes'];bad+=r['bad']
+        if r['holes']: print('       ',i,r['top'][:4])
     T(f'город: {n} кварталов, предметов, сквозь которые можно пройти: {h}',h==0)
     T('до каждого магазина, двери и кнопки можно дойти пешком',not bad,bad[:12])
     r=await g.evaluate('rndWalk(30,12)');T(f"пешком {r['km']} км наугад: сквозь стены {r['cross']}, внутри стен {r['inside']}, провалов {r['fall']}",r['cross']+r['inside']+r['fall']==0,r)
@@ -153,11 +156,16 @@ async def serg(b,u):
         g=await game(b,u);r=await g.evaluate(open(R+'/test/'+f).read())
         for n,c,x in r: T(n,c,x)
         await fin(g)
+async def nova(b,u):
+    N={'fab':'заводы телефонов, компьютеров и машин','moto':'мотоциклы','heli':'вертолёты','plane':'самолёты','life':'питомцы, мойка, радио, CITY CONTROL'}
+    for k in N:
+        g=await game(b,u,w=960,h=540);await g.evaluate(src('t_nova.js'));r=await g.evaluate('k=>novaTest(k)',k);T(N[k]+' '+str(r['i'] or ''),not r['bad'],r['bad']);await fin(g)
+    g=await game(b,u,w=844,h=390,mobile=True);await g.evaluate(src('t_nova.js'));r=await g.evaluate('''async()=>{const w=T.wait;G.p.cash=3e6;G.p.gar=4;const q=await G.act('cbuy',{m:'ninachi'});G.tp(930,300,1.57);await T.sim(1);G.air.give(q.id);G.setNav(null,1);const e=G.autos.get('me:'+q.id);G.enterCar(e,1);G.ui.closeAll();await T.sim(1);G.engine(1);e.V.rpm=1;const E=[...document.querySelectorAll('#tc button,#tc #whl')].map(x=>[x.id,x.getBoundingClientRect()]).filter(x=>x[1].width),B=[];for(const[i,a]of E){if(a.left<-1||a.top<-1||a.right>innerWidth+1||a.bottom>innerHeight+1)B.push(i+' за краем');for(const[j,c]of E)if(i<j&&Math.min(a.right,c.right)-Math.max(a.left,c.left)>6&&Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top)>6)B.push(i+' на '+j)}const u=document.querySelector('#t_up'),d=document.querySelector('#t_dn'),f=(x,t)=>x.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:7}));u.setPointerCapture=()=>{};d.setPointerCapture=()=>{};f(u,'pointerdown');await T.sim(4);f(u,'pointerup');const h=e.V.alt;f(d,'pointerdown');await T.sim(14);f(d,'pointerup');return[B,h,e.V.alt]}''');T(f'вертолёт пальцами: вверх {r[1]:.0f} м, вниз {r[2]:.1f} м',not r[0] and r[1]>8 and r[2]<1,r);await fin(g)
 async def plant(b,u):
     for f,n,t in(('t_plant.js','plantTest()','завод одежды и ремонт телефонов'),('t_post.js','postTest()','пост ЮПХ, жезл, документы, подвеска, осмотр')):
         g=await game(b,u,w=960,h=540);await g.evaluate(src(f));r=await g.evaluate(n);T(t,not r['bad'],r['bad']);await fin(g)
     g=await game(b,u,q=2,start=0);T('эффекты света включаются без ошибок',await g.evaluate('(()=>{G.cfg.fx=1;G.fx.render();return G.fx.on&&!G.fx.bad})()'));await fin(g)
-SU={'plant':('Завод, сервис телефонов, посты ЮПХ, эффекты',plant),'serg':('Сергели, метро, ГАИ, салон и заказы',serg),'gov':('Президент, кортеж и служба 112',gov),'pc':('Компьютер, часы, мини-игры, автосалоны',pc),'enter':('Вход в игру и слабый ноутбук',enter),'story':('Сюжет, драка, оружие, полиция, тюрьма',story),'city':('Живой город: дороги, автобус, метро, выставка',city),'jobs':('Профессии',jobs),'life':('Банк, права, кино, стройка, творческий режим',life),'walls':('Стены и шлагбаумы',walls),'parking':('Парковка и гонки',parking),'homes':('Дома',homes),'buttons':('Все экраны и кнопки',buttons),'online':('Онлайн с тремя игроками',online),'phone':('Экран телефона',phone)}
+SU={'nova':('Новый район, авиация, мото, питомцы, мойка',nova),'plant':('Завод, сервис телефонов, посты ЮПХ, эффекты',plant),'serg':('Сергели, метро, ГАИ, салон и заказы',serg),'gov':('Президент, кортеж и служба 112',gov),'pc':('Компьютер, часы, мини-игры, автосалоны',pc),'enter':('Вход в игру и слабый ноутбук',enter),'story':('Сюжет, драка, оружие, полиция, тюрьма',story),'city':('Живой город: дороги, автобус, метро, выставка',city),'jobs':('Профессии',jobs),'life':('Банк, права, кино, стройка, творческий режим',life),'walls':('Стены и шлагбаумы',walls),'parking':('Парковка и гонки',parking),'homes':('Дома',homes),'buttons':('Все экраны и кнопки',buttons),'online':('Онлайн с тремя игроками',online),'phone':('Экран телефона',phone)}
 async def main(w):
     srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=R+'/public'));threading.Thread(target=srv.serve_forever,daemon=True).start();u=f'http://127.0.0.1:{srv.server_port}/index.html'
     async with async_playwright() as p:
