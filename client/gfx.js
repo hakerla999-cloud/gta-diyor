@@ -1,6 +1,6 @@
 // Graphics that take care of themselves: picks a mode for the device, remembers what ran smoothly and steps down after a crash.
 const J=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},W=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
-export const LOCAL=['q','res','auto_t','sh','tx','aa','dq','rf','wq','fps','gv','quiet'];
+export const LOCAL=['q','res','auto_t','sh','tx','aa','dq','rf','wq','fps','gv','quiet','fx'];
 export const MODES=[[-1,['Авто','Avto','Auto'],['Игра сама подбирает графику под это устройство','O‘yin grafikani qurilmaga o‘zi moslaydi','The game picks the best look for this device']],[0,['Норм','Norm','Light'],['Для слабых ноутбуков и телефонов: быстро и плавно','Kuchsiz noutbuk va telefonlar uchun: tez va silliq','For weak laptops and phones: fast and smooth']],[1,['Обычный','Oddiy','Normal'],['Тени и дальний город, для большинства компьютеров','Soyalar va uzoq shahar, ko‘pchilik kompyuterlar uchun','Shadows and a far city, for most computers']],[2,['Сильный','Kuchli','Strong'],['Самая красивая картинка, для мощной видеокарты','Eng chiroyli tasvir, kuchli videokarta uchun','The best picture, for a powerful graphics card']]];
 export class Gfx{
   constructor(G){this.G=G;const C=G.cfg;/* один раз возвращаем всем режим «Авто» */if(C.gv!==2){Object.assign(C,{q:-1,res:1,auto_t:1,sh:-1,tx:-1,aa:-1,dq:-1,rf:-1,wq:-1,gv:2});W('gta.cfg',C)}
@@ -22,5 +22,5 @@ export class Gfx{
   again(){const G=this.G;if(G.mode==='play')sessionStorage.setItem('gta.re',G.net?.auth?'cont':'solo');location.reload()}
   /* после перезапуска сразу обратно в игру */
   resume(){let r=null;try{r=sessionStorage.getItem('gta.re');sessionStorage.removeItem('gta.re')}catch{}if(this.back)setTimeout(()=>this.G.toast?.(['Сильная графика не подошла этому устройству, вернул «Авто»','Kuchli grafika bu qurilmaga mos kelmadi, «Avto» qaytarildi','Strong graphics did not suit this device, back to Auto']),1500);if(r)setTimeout(()=>document.querySelector(`#menu [data-a="${r}"]`)?.click(),400)}
-  set(q){const G=this.G;G.cfg.q=q;if(q<0)Object.assign(G.cfg,{auto_t:1,res:1,sh:-1,tx:-1,aa:-1,dq:-1,rf:-1,wq:-1});G.saveCfg();G.save?.();this.fine();setTimeout(()=>this.again(),250)}
+  set(q){const G=this.G;G.cfg.q=q;if(q<0)Object.assign(G.cfg,{auto_t:1,res:1,sh:-1,tx:-1,aa:-1,dq:-1,rf:-1,wq:-1,fx:-1});G.saveCfg();G.save?.();this.fine();setTimeout(()=>this.again(),250)}
 }

@@ -4,7 +4,7 @@ import{terrain}from'./world.js';import{NY}from'./ny.js';
 import{unit,MIXES}from'./rooms.js';
 import{plaza}from'./mall.js';
 import{infill,infillRects,belt}from'./infill.js';import{serg}from'./serg.js';
-import{itpark,govCell}from'./gov.js';
+import{itpark,govCell}from'./gov.js';import{plantCell}from'./plant.js';
 import{registan,mahalla,tvtower,uzhotel,panno}from'./uz.js';
 const NM=['DASTURXON','NON UYI','KITOBLAR','GUL DIYORI','CHOYXONA','DORIXONA','SPORT PLUS','OPTIKA','SOMSA','SOAT USTASI','BOLAJON','TEXNO','SHIRINLIK','USTAXONA','MOBIL','FOTO','PALOV','OYNA','ZARGAR','TIKUVCHI'],SB=['#0e7f86','#b3261e','#1d3b5c','#2f5d3a','#5b2a4c','#23272b','#b5651d'];
 const FC={fac0:'#3d5666',fac1:'#5a4d3c',fac2:'#a39e95',fac3:'#84503f',fac4:'#bdb6a8',fac5:'#d9d7d1',fac6:'#cdb78f',fac7:'#2b2c36',fac8:'#cfc9ba'};
@@ -131,7 +131,7 @@ export function outer(X,ci,cj){const B=X.B,r=X.r,x0=line(ci),z0=line(cj),x1=x0+P
     const nearN=nodes.some(n=>n.k==='r'&&Math.hypot(n.x-mx,n.z-mz)<26);if(t==='hw'){for(const o of[-9.6,-5,5,9.6])strip('mark',s,o-.07,o+.07,y+.01,'#eceae2',.1,.45);if(!nearN){X.solid('concrete',mx,0,mz,.45,.85,L+.1,'#c9c6bd',{ry});for(const o of[-1,1]){const gx=mx+s.na[0]*o*15,gz=mz+s.na[1]*o*15;B.box('metal',gx,.45,gz,.08,.3,L+.1,'#b9bdc0',{ry});B.box('metal',gx,0,gz,.1,.6,.1,'#8d9194',{ry});X.col(gx,gz,.2,L+.2,ry,0,1)}if(s.i%2===0){X.in('lamp',mx,.8,mz,1.15,ry+Math.PI/2);X.in('lamp',mx,.8,mz,1.15,ry-Math.PI/2);X.light(mx,8.500,mz,'#ffd9a0',50,{street:1})}}}else{strip('mark',s,-.2,-.06,y+.01,'#e7b93a');if(t==='av')for(const o of[-4,4])strip('mark',s,o-.07,o+.07,y+.01,'#eceae2',.1,.45);if(s.i%2===0&&!nearN){const o=w+1.2;X.lamp(mx+s.na[0]*o,mz+s.na[1]*o,Math.atan2(-s.na[0],-s.na[1]))}}}
   for(const n of nodes)if(n.k==='r'&&n.x>=x0&&n.x<x1&&n.z>=z0&&n.z<z1)B.flat('asphalt',n.x-14,n.z-14,n.x+14,n.z+14,.016);
   const near=(x,z,m)=>{const e=nearestEdge(x,z);return e.d<WID[edges[e.k].t]+m};
-  if(govCell(X,ci,cj,segs))return;
+  plantCell(X,ci,cj);if(govCell(X,ci,cj,segs))return;
   if(cz<-692){mount(X,x0,z0,near);return}
   if(cj===9&&Math.abs(cx)<500){beachTown(X,ci,x0,near);return}if(cj===10&&Math.abs(cx)<600){beach(X,x0,ci);return}if(cz>742)return;
   if(cx>680&&cx<1300&&Math.abs(cz)<420){airport(X,ci,cj);return}if(ci<=-3&&ci>=-7&&Math.abs(cz)<250){village(X,ci,cj,near);return}

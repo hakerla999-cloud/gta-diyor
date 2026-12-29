@@ -17,6 +17,7 @@ export const PLACES={
   dealer:{p:at('DLR',0,12),i:'🚘',n:'p_dealer'},it:{p:at('ITP',0,22),i:'💻',n:'p_it'},disp:{p:at('ITP',0,-51),i:'☎️',n:'p_disp'},palace:{p:[-1356,-420],i:'🏛️',n:'p_palace'},evs:{p:at('POS',0,-49.5),i:'🔋',n:'p_evs'},tuning:{p:at('WSH',-18,24),i:'🔧',n:'p_tuning'},fuel:{p:at('WSH',30,20),i:'⛽',n:'p_fuel'},
   ypx:{p:at('YPX',0,20),i:'🚓',n:'p_ypx'},dbi:{p:at('DBI',0,22),i:'🕵️',n:'p_dbi'},hall:{p:at('HAL',0,10),i:'🏛️',n:'p_hall'},hosp:{p:at('HSP',0,20),i:'🏥',n:'p_hosp'},
   fire:{p:at('FIR',0,22),i:'🚒',n:'p_fire'},tower:{p:at('TWR',0,26),i:'🏢',n:'p_tower'},apt:{p:at('APT',0,22),i:'🏙️',n:'p_apt'},school:{p:at('SCH',0,16),i:'🎓',n:'p_school'},
+  fab:{p:[-1040,-399],c:[-1040,-384],i:'🏭',n:'p_fab'},serv:{p:[-985,-398],c:[-985,-386],i:'🔧',n:'p_serv'},
   taxi:{p:at('TAX',-24,10),i:'🚕',n:'p_taxi'},bus:{p:at('TAX',26,10),i:'🚌',n:'p_bus'},post:{p:at('POS',0,14),i:'📦',n:'p_post'},truck:{p:at('TRK',0,10),i:'🚛',n:'p_truck'},
   build:{p:at('CST',-30,40),i:'🏗️',n:'p_build'},park:{p:at('LOT',-38,0),i:'🅿️',n:'p_park'},ugp:{p:at('MAL',-30,44),i:'🅿️',n:'p_ugp'},chal:{p:at('CHL',0,44),i:'🎯',n:'p_chal'},
   mall:{p:at('MAL',12,38),i:'🛍️',n:'p_mall'},stad:{p:at('STD',0,46),i:'🏟️',n:'p_stad'},bazaar:{p:at('BAZ',0,44),i:'🕌',n:'p_bazaar'},hotel:{p:at('HOT',0,40),i:'🏨',n:'p_hotel'},

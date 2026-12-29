@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import{Batch}from'./geo.js';
 import{CARS}from'../shared/cars.js';
+import{Chassis}from'./susp.js';
 import{carGeo,wheelGeo,wheelSteer}from'./car.js';
 const V=THREE.Vector3;
 /* лампы: номер лампы в uv.x, яркость восьми ламп — в двух vec4 */
@@ -28,9 +29,11 @@ export class CarView{
       if(this.inside){const n=new THREE.Mesh(new THREE.PlaneGeometry(c.W*1.25,c.L*.98),this.neon=new THREE.MeshBasicMaterial({color:'#35d0ff',map:CarView.nt||(CarView.nt=neonTex()),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.9}));n.rotation.x=-Math.PI/2;n.position.y=.035;n.visible=false;this.nm=n;this.root.add(n)}}
     const f=FIN[car.fin||0];M.paint.color.set(car.col||c.col);M.paint.metalness=f.metalness;M.paint.roughness=f.roughness;if('clearcoat'in M.paint)M.paint.clearcoat=f.clearcoat;const ti=t.tint||0;M.glass.opacity=[.42,.62,.80,.93][ti];M.glassF.opacity=[.22,.26,.34,.5][ti];M.seat.color.set(car.seat||'#23272b').convertSRGBToLinear();M.seat.color.set(car.seat||'#23272b');M.amb.emissive.set(car.amb||'#35d0ff');if(this.nm){this.nm.visible=!!t.neon;this.neon.color.set(['#000','#35d0ff','#ff2e88','#8b5cf6','#34d399','#ffb020','#ffffff'][t.neon||0])}
     const pk=JSON.stringify(car.plate);if(pk!==this.pk){this.pk=pk;M.plate.map?.dispose();M.plate.map=plateTex(car.plate);M.plate.needsUpdate=true}this.low=(t.low||0)*.022}
-  clear(){if(this.raw)this.raw.use--;this.nm?.geometry.dispose();this.neon?.dispose();this.swi?.traverse(o=>o.geometry?.dispose());for(const g of Object.values(this.wg||{}))g.dispose();for(const w of this.wh||[])w.steer.removeFromParent();this.nm?.removeFromParent();while(this.body.children.length)this.body.remove(this.body.children[0])}
+  /* механика под кузовом появляется, когда её хотят увидеть */
+  under(on){if(on&&!this.ch){this.ch=new Chassis(this);this.ch.xray(1)}else if(!on&&this.ch){this.ch.dispose();this.ch=null}}
+  clear(){this.ch?.dispose();this.ch=null;if(this.raw)this.raw.use--;this.nm?.geometry.dispose();this.neon?.dispose();this.swi?.traverse(o=>o.geometry?.dispose());for(const g of Object.values(this.wg||{}))g.dispose();for(const w of this.wh||[])w.steer.removeFromParent();this.nm?.removeFromParent();while(this.body.children.length)this.body.remove(this.body.children[0])}
   /* s: {steer,speed,roll,pitch,y,head,brake,left,right,rev,drl,gas,siren} */
-  update(dt,s){const c=this.c;this.spin+=(s.v||0)*dt/c.wr;this.wh.forEach((w,i)=>{w.spin.rotation.x=this.spin;if(w.front)w.steer.rotation.y=s.steer||0;w.steer.position.y=w.y+(s.sus?s.sus[i]:0)});this.body.rotation.set(s.pitch||0,0,s.roll||0);this.body.position.y=(s.heave||0)-this.low;if(this.swi){this.swi.rotation.z=(s.steer||0)*-9.5;this.ped[0].position.z=this.raw.meta.ped[0][2]+(s.brake||0)*.05;this.ped[1].position.z=this.raw.meta.ped[1][2]+(s.gas||0)*.05}
+  update(dt,s){const c=this.c;this.spin+=(s.v||0)*dt/c.wr;this.wh.forEach((w,i)=>{w.spin.rotation.x=this.spin;if(w.front)w.steer.rotation.y=s.steer||0;w.steer.position.y=w.y+(s.sus?s.sus[i]:0)});this.body.rotation.set(s.pitch||0,0,s.roll||0);this.body.position.y=(s.heave||0)-this.low;this.ch?.sync();if(this.swi){this.swi.rotation.z=(s.steer||0)*-9.5;this.ped[0].position.z=this.raw.meta.ped[0][2]+(s.brake||0)*.05;this.ped[1].position.z=this.raw.meta.ped[1][2]+(s.gas||0)*.05}
     const sup=c.cls==='super';for(const d of this.dg){const w=this.want[d.i]?1:0,v=this.doors[d.i];if(v!==w)this.doors[d.i]=v+Math.sign(w-v)*Math.min(Math.abs(w-v),dt*2.2);const e=this.doors[d.i],k=e*e*(3-2*e);if(sup){d.g.rotation.x=k*1.05;d.g.rotation.z=d.s*-k*.18}else d.g.rotation.y=-d.s*k*1.12}
     const a=this.M.lamp.userData.sA.value,b=this.M.lamp.userData.sB.value,bl=s.blink??(performance.now()%800<420),h=s.head||0,sir=s.siren?performance.now()%500:0;a.set(h>1?9:h?5.5:.12,(h?.8:.12)+(s.brake>.04?2.6:0),s.left&&bl?3:.04,s.right&&bl?3:.04);b.set(s.rev?4:.05,s.drl===0?.1:h?3.5:2.6,s.siren&&sir<250?9:.1,s.siren&&sir>=250?9:.1);this.M.glowt.emissiveIntensity=h?2:.8}
   open(i,v){this.want[i]=v}

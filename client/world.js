@@ -3,6 +3,7 @@ import{FAR}from'./fardata.js';
 import * as THREE from 'three';
 import{Batch,merged}from'./geo.js';
 import{P,N,H,AV,ST,SW,hw,line,block,rng,hash,nodes,edges,MROAD,WID,PLOTS,METRO}from'../shared/layout.js';
+import{postCell}from'./post.js';
 import{BLOCK,outer,metro,infill,infillRects}from'./blocks.js';
 import{PREF,prefGeo,prefBoxes}from'./prefabs.js';
 import{U}from'./tex.js';import{sergFar}from'./serg.js';import{timers,updTimers,camCell}from'./ypx.js';import{NY,nyProtos,nyCell}from'./ny.js';import{portalCell}from'./tunnel.js';
@@ -98,7 +99,7 @@ export class World{
   key(x,z){return[Math.floor((x+H)/P),Math.floor((z+H)/P)]}
   build(i,j){const k=i+','+j;let c=this.cells.get(k);if(c)return c;c={i,j,k,ins:{},g:new THREE.Group(),n:new THREE.Group(),s:new THREE.Group(),first:!this.done?.has(k),meshes:[],x:line(i)+P/2,z:line(j)+P/2};(this.done||(this.done=new Set())).add(k);this.cells.set(k,c);c.g.add(c.s);c.bk=i>=0&&i<N&&j>=0&&j<N?block(i,j).k:'';
     const B=new Batch(this.M),I=new Batch(this.M.inside),X=new Ctx(this,c,B,I,rng(hash(i,j)+9));if(c.first){B.rec=[];I.rec=[]}
-    if(i>=0&&i<N&&j>=0&&j<N){const b=block(i,j);cityGround(X,b);X.no=infillRects(b.k).map(q=>[q[0]+b.cx,q[1]+b.cz,q[2],q[3]]);(BLOCK[b.k]||BLOCK.RES)(X,b);const no=X.no;X.no=null;infill(X,b);X.no=no}else outer(X,i,j);camCell(X,line(i),line(j));nyCell(X,line(i),line(j));portalCell(X,line(i),line(j));
+    if(i>=0&&i<N&&j>=0&&j<N){const b=block(i,j);cityGround(X,b);X.no=infillRects(b.k).map(q=>[q[0]+b.cx,q[1]+b.cz,q[2],q[3]]);(BLOCK[b.k]||BLOCK.RES)(X,b);const no=X.no;X.no=null;infill(X,b);X.no=no}else outer(X,i,j);camCell(X,line(i),line(j));postCell(X,line(i),line(j));nyCell(X,line(i),line(j));portalCell(X,line(i),line(j));
     for(const t of this.tl)if(Math.floor((t.x+H)/P)===i&&Math.floor((t.z+H)/P)===j){X.in('tl',t.x,this.base(t.x,t.z),t.z,1,t.ry);if(NY)X.in('nytl',t.x,this.base(t.x,t.z),t.z,1,t.ry);if(c.first)this.addCol(t.x,t.z,.3,.3,0,0,5)}
     if(c.first){this.solidify(B.rec.concat(I.rec));B.rec=I.rec=null}B.build(c.g);I.build(c.n,{shadow:false});const o=new THREE.Object3D();for(const t in c.ins){const a=c.ins[t],n=a.length/5,p=this.PR[t];for(const m in p){const im=new THREE.InstancedMesh(p[m],this.M[m],n);for(let q=0;q<n;q++){o.position.set(a[q*5],a[q*5+1],a[q*5+2]);o.rotation.set(0,a[q*5+4],0);o.scale.setScalar(a[q*5+3]);o.updateMatrix();im.setMatrixAt(q,o.matrix)}im.castShadow=!['lamp','glass'].includes(m);im.receiveShadow=true;im.computeBoundingSphere();im.matrixAutoUpdate=false;(FINE.has(m)?c.s:c.g).add(im)}}
     /* мелочи квартала отдельно: вдали их не рисуем, дома и земля остаются */for(const m of[...c.g.children])if(m!==c.s&&!m.isMesh)c.s.add(m);if(!KEEP.has(c.bk))for(const m of[...c.g.children])if(m!==c.s&&FINE.has(MN(this.M,m.material)))c.s.add(m);

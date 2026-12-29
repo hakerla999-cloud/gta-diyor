@@ -153,7 +153,11 @@ async def serg(b,u):
         g=await game(b,u);r=await g.evaluate(open(R+'/test/'+f).read())
         for n,c,x in r: T(n,c,x)
         await fin(g)
-SU={'serg':('Сергели, метро, ГАИ, салон и заказы',serg),'gov':('Президент, кортеж и служба 112',gov),'pc':('Компьютер, часы, мини-игры, автосалоны',pc),'enter':('Вход в игру и слабый ноутбук',enter),'story':('Сюжет, драка, оружие, полиция, тюрьма',story),'city':('Живой город: дороги, автобус, метро, выставка',city),'jobs':('Профессии',jobs),'life':('Банк, права, кино, стройка, творческий режим',life),'walls':('Стены и шлагбаумы',walls),'parking':('Парковка и гонки',parking),'homes':('Дома',homes),'buttons':('Все экраны и кнопки',buttons),'online':('Онлайн с тремя игроками',online),'phone':('Экран телефона',phone)}
+async def plant(b,u):
+    for f,n,t in(('t_plant.js','plantTest()','завод одежды и ремонт телефонов'),('t_post.js','postTest()','пост ЮПХ, жезл, документы, подвеска, осмотр')):
+        g=await game(b,u,w=960,h=540);await g.evaluate(src(f));r=await g.evaluate(n);T(t,not r['bad'],r['bad']);await fin(g)
+    g=await game(b,u,q=2,start=0);T('эффекты света включаются без ошибок',await g.evaluate('(()=>{G.cfg.fx=1;G.fx.render();return G.fx.on&&!G.fx.bad})()'));await fin(g)
+SU={'plant':('Завод, сервис телефонов, посты ЮПХ, эффекты',plant),'serg':('Сергели, метро, ГАИ, салон и заказы',serg),'gov':('Президент, кортеж и служба 112',gov),'pc':('Компьютер, часы, мини-игры, автосалоны',pc),'enter':('Вход в игру и слабый ноутбук',enter),'story':('Сюжет, драка, оружие, полиция, тюрьма',story),'city':('Живой город: дороги, автобус, метро, выставка',city),'jobs':('Профессии',jobs),'life':('Банк, права, кино, стройка, творческий режим',life),'walls':('Стены и шлагбаумы',walls),'parking':('Парковка и гонки',parking),'homes':('Дома',homes),'buttons':('Все экраны и кнопки',buttons),'online':('Онлайн с тремя игроками',online),'phone':('Экран телефона',phone)}
 async def main(w):
     srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=R+'/public'));threading.Thread(target=srv.serve_forever,daemon=True).start();u=f'http://127.0.0.1:{srv.server_port}/index.html'
     async with async_playwright() as p:

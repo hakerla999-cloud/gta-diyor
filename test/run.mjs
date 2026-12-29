@@ -4,6 +4,8 @@ const R=new URL('..',import.meta.url).pathname,fast=process.argv.includes('fast'
 const run=(n,c,a,env={})=>{console.log(`\n=== ${n}`);const t=Date.now(),r=spawnSync(c,a,{cwd:R,stdio:'inherit',env:{...process.env,...env}});res.push([n,r.status===0,Math.round((Date.now()-t)/1000)])};
 run('Сборка',process.execPath,['tools/build.mjs']);
 run('Правила игры: деньги, покупки, рюкзак, работа',process.execPath,['test/t_rules.mjs']);
+run('Завод и ремонт телефонов',process.execPath,['test/t_fac.mjs']);
+run('Редактор кода',process.execPath,['test/t_code.mjs']);
 run('Физика машин',process.execPath,['test/t_drive.mjs']);
 run('Сервер: регистрация, вход, деньги, права, блокировки, копии',process.execPath,['test/t_server.mjs']);
 if(process.env.TEST_PG)run('Сервер с базой PostgreSQL',process.execPath,['test/t_pg.mjs']);
