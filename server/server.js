@@ -146,7 +146,7 @@ async function admin(c,d){const me=c.u,a=d.a;if(a==='login'){if(!can(c,'panel'))
  case'tp':if(!tc?.s)return{err:'nouser'};alog(me,a,T.n);return{ok:1,x:tc.s[2],z:tc.s[4],room:tc.room===c.room};
  case'bring':if(!tc||!c.s)return{err:'nouser'};send(tc,{t:'tp',x:c.s[2]+1.5,z:c.s[4]+1.5});alog(me,a,T.n);return{ok:1};
  case'time':if(d.h!=null&&!Number.isFinite(+d.h))return{err:'bad'};CFG.hour=d.h==null?undefined:num(d.h,0,24);ctouch();alog(me,a,d.h??'auto');return{ok:1};
- case'wx':CFG.wx=['clear','clouds','rain','fog','snow'].includes(d.x)?d.x:undefined;ctouch();alog(me,a,CFG.wx||'auto');return{ok:1};
+ case'wx':CFG.wx=['clear','clouds','rain','fog','snow','storm','wind'].includes(d.x)?d.x:undefined;ctouch();alog(me,a,CFG.wx||'auto');return{ok:1};
  case'den':CFG.den=num(d.v,0,2,1);ctouch();alog(me,a,CFG.den);return{ok:1};
  case'gate':{const k=String(d.k||'').slice(0,20);if(!/^-?\d+,-?\d+$/.test(k))return{err:'bad'};if(d.on)CFG.gl[k]=1;else delete CFG.gl[k];ctouch();alog(me,a,`${k} ${d.on?'closed':'open'}`);return{ok:1}}
  case'spawn':if(d.x==null)CFG.spawn=undefined;else CFG.spawn=[num(d.x,-2e3,2e3),num(d.z,-2e3,2e3)];ctouch();alog(me,a,CFG.spawn||'default');return{ok:1};

@@ -27,7 +27,7 @@ export const PLACES={
   village:{p:[-880,14],i:'🐑',n:'p_village'},mount:{p:[0,-662],i:'⛰️',n:'p_mount'},view:{p:[180,-1088],i:'🔭',n:'p_view'},highway:{p:[-628,150],i:'🛣️',n:'p_highway'}
 };
 /* 10 районов для быстрого перехода */
-export const MAPS=[['m_big','tower',0],['m_tash','bazaar',0],['m_under','ugp',0],['m_mount','view',1],['m_high','highway',1],['m_beach','beach',1],['m_neon','neon',0],['m_air','airport',1],['m_vill','village',1],['m_nova','nova',1],['m_chal','chal',0]];
+export const MAPS=[['m_big','tower',0],['m_tash','bazaar',0],['m_under','ugp',0],['m_mount','view',1],['m_high','highway',1],['m_beach','beach',1],['m_neon','neon',0],['m_air','airport',1],['m_vill','village',1],['m_nova','nova',1],['m_sahro','sahro',1],['m_chal','chal',0]];
 /* ---------- дороги ---------- */
 export const nodes=[],edges=[];
 const nd=(x,z,k='')=>{let i=nodes.findIndex(n=>Math.abs(n.x-x)<1&&Math.abs(n.z-z)<1);if(i<0){i=nodes.length;nodes.push({x,z,k,e:[]})}return i};
@@ -76,6 +76,9 @@ Object.assign(PLACES,{fphone:{p:[862,470],c:[862,490],ry:Math.PI,i:'📲',n:'p_f
 export const PADS={heli:[[958,262,1.57],[958,292,1.57],[946,430,0],[-1340,-463,0]],plane:[[1000,325,1.57],[1000,235,1.57]],run:{x:1060,z0:-350,z1:350}};
 /* туннель между двумя городами: ворота с каждой стороны */
 {const b=nd(-1010,430,'t');ed(nd(-RING,240),b,'av',[[-RING,240],[-745,268],[-890,348],[-1010,430]])}
+/* Сахро бульвари: солнечная пустынная улица к востоку от Технополиса */
+{const e=(a,b,t='st')=>ed(nd(...a),nd(...b),t);e([985,590],[1200,590],'av');e([1200,590],[1400,590],'av');e([985,450],[1200,450]);e([1200,450],[1200,590]);e([1200,590],[1200,720]);e([985,720],[1200,720]);e([1200,450],[1400,450]);e([1400,450],[1400,590]);for(const q of[[1200,590],[985,590]])nodes[nd(...q)].k='r'}
+Object.assign(PLACES,{sahro:{p:[1018,600],i:'🌴',n:'p_sahro'},sah_m:{p:[1040,603.4],i:'🛒',n:'p_sah_m'},sah_k:{p:[1114,602.6],i:'☕',n:'p_sah_k'},sah_t:{p:[1034,573.6],i:'🛞',n:'p_sah_t'}});
 export const PORT=(()=>{const f=(x,z,x0,z0,w)=>{const l=Math.hypot(x-x0,z-z0);return{x,z,dx:(x-x0)/l,dz:(z-z0)/l,ry:Math.atan2(x-x0,z-z0),w}};return{C:f(-1010,430,-890,348,8),S:f(SERG.x+122,SERG.z-1091,SERG.x+94,SERG.z-1000,14)}})();
 /* службы Сергели: [ключ, x, z, поворот, ширина, глубина, что внутри, значок] */
 export const SVC=[['s_bank',8063.6,-1915,.491,18,12,'bank','🏦'],['s_clin',8032.8,-1903,.491,24,12,'heal','🏥'],['s_fuel',7898.3,-2006.1,5.498,22,15,'fuel','⛽'],['s_taxi',8121,-1901.3,3.632,16,9,'taxi','🚕'],['s_ypx',8501.4,-1194.4,2.062,16,11,'ypx','👮'],['s_tune',8646.7,-2346.9,5.203,26,14,'tune','🔧'],['s_deal',8674.8,-2287.9,5.203,30,18,'deal','🚗'],['s_fuel2',8384,-454.7,3.632,22,15,'fuel','⛽'],['s_bank2',8406.3,-466.5,3.632,18,12,'bank','🏦'],['s_gym',7969.5,-1331.5,.491,22,14,'gym','💪']];
