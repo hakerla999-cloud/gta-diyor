@@ -51,7 +51,7 @@ export class Net{
   clear(){for(const q of this.pl.values())this.drop(q);this.pl.clear();for(const[id,e]of[...this.G.autos])if(e.net)this.G.dropCar(id);this.G.jobs?.ground([])}
   setCfg(c){const G=this.G;this.cfg=c||{};carCfg(this.cfg.cared,this.cfg.cars);wearCfg(this.cfg.wear);G.TR=this.cfg.tr;G.traffic.den=this.cfg.den??1;if(G.ck)G.ck.dirty=1;if(G.ui)G.ui.lastUse=null}
   /* ---------- что отправляю я ---------- */
-  me(){const G=this.G,P=G.P;if(!P)return;this.push({t:'u',lay:P.layer||(G.pass?.local?'bus':''),uni:G.jobs?.run?.uni||null,priv:G.cfg.priv,cross:G.cfg.cross,hide:!!G.flags.hide})}
+  me(){const G=this.G,P=G.P;if(!P)return;this.push({t:'u',lay:P.layer||(G.pass?.local?'bus':''),uni:G.jobs?.run?.uni||null,priv:G.cfg.priv,cross:G.cfg.cross,hide:!!G.flags.hide,w:G.share?.w||0})}
   car(e){if(!e||e.net)return;const v=e.V||e;this.push({t:'car',id:e.id,kind:e.kind,car:e.kind==='own'?undefined:{model:e.car.model,col:e.car.col,plate:e.car.plate},s:[+v.x.toFixed(2),+v.y.toFixed(2),+v.z.toFixed(2),+v.ry.toFixed(3)]})}
   carGone(id){this.push({t:'carx',id})}
   gate(g){this.push({t:'gate',x:g.mx,z:g.mz})}
@@ -60,21 +60,21 @@ export class Net{
   async say(s){const r=await this.call('say',{s});if(r.err)this.G.toast(r.err==='mute'?['Чат тебе временно закрыт','Chat senga vaqtincha yopiq','Your chat is muted']:['Не так быстро','Sekinroq','Not so fast'],'err')}
   event(n){this.call('ev',{n})}
   err(m){if(this.ws?.readyState===1&&(this.ec=(this.ec||0)+1)<12)this.send({t:'err',m:String(m).slice(0,500)})}
-  pos(f){const G=this.G,P=G.P;if(!P||!this.room||!this.inn)return;const V=G.V,e=G.ent,r=(v,k=2)=>+v.toFixed(k),st=G.pass?2:V?1:P.fly?3:P.sit?4:P.carry?6:P.phone?5:0;let s;if(V)s=[1,r(V.x),r(V.y),r(V.z),r(wrap(V.ry),3),r(V.st||0),e.id,r(V.steer),(V.on&&V.head?1:0)|(V.on&&V.head>1?2:0)|(V.brk>.05?4:0)|(V.left?8:0)|(V.right?16:0)|(V.gear==='R'?32:0)|(V.on?64:0)|(V.siren?128:0)];else s=[st,r(P.x),r(P.y+(P.sit?.dy||0)),r(P.z),r(wrap(P.ry),3),r(P.v||0),G.pass?G.pass.id:null,G.pass?P.seat||1:0,0];const k=s.join();this.ht+=1;if(!f&&k===this.last&&this.ht<12)return;this.ht=0;this.last=k;this.send({t:'p',s})}
+  pos(f){const G=this.G,P=G.P;if(!P||!this.room||!this.inn)return;const V=G.V,e=G.ent,r=(v,k=2)=>+v.toFixed(k),st=G.pass?2:V?1:P.fly?3:P.sit?4:P.carry?6:P.phone?5:0;let s;if(V)s=[1,r(V.x),r(V.y),r(V.z),r(wrap(V.ry),3),r(V.st||0),e.id,r(V.steer),(V.on&&V.head?1:0)|(V.on&&V.head>1?2:0)|(V.brk>.05?4:0)|(V.left?8:0)|(V.right?16:0)|(V.gear==='R'?32:0)|(V.on?64:0)|(V.siren?128:0)|(V.nosOn?256:0)];else s=[st,r(P.x),r(P.y+(P.sit?.dy||0)),r(P.z),r(wrap(P.ry),3),r(P.v||0),G.pass?G.pass.id:null,G.pass?P.seat||1:0,0];const k=s.join();this.ht+=1;if(!f&&k===this.last&&this.ht<12)return;this.ht=0;this.last=k;this.send({t:'p',s})}
   /* ---------- кто рядом ---------- */
   near(x,z,r){const L=this.G.P?.layer||'';for(const q of this.pl.values())if(q.on&&q.lay===L&&Math.hypot(q.x-x,q.z-z)<r)return true;return false}
   isFr(n){return this.fr.some(f=>f.n===n)}
   others(){return[...this.pl.values()].map(q=>({id:q.id,name:q.n,x:q.x,z:q.z,lv:q.lv,r:q.r,fr:this.isFr(q.n),hid:!q.on||!!q.lay||q.pv===2||q.pv===1&&!this.isFr(q.n)}))}
-  add(p){const o=this.pl.get(p.id);if(o){const ch=JSON.stringify([o.look,o.fit,o.uni])!==JSON.stringify([p.look,p.fit,p.uni]);Object.assign(o,{n:p.n,r:p.r,chk:p.chk,look:p.look,fit:p.fit,uni:p.uni,lay:p.lay||'',lv:p.lv,pv:p.pv});if(ch&&o.H)this.undress(o);if(o.tag)o.tag.k='';return o}const q={id:p.id,n:p.n,r:p.r,chk:p.chk,look:p.look,fit:p.fit,uni:p.uni,lay:p.lay||'',lv:p.lv,pv:p.pv,b:[],x:0,y:0,z:0,ry:0,v:0,st:0,on:false,H:null,tag:null,say:null};this.pl.set(p.id,q);if(p.s)this.snap(q,[p.id,p.s[0],...p.s.slice(2)],Date.now()+this.skew);return q}
+  add(p){const o=this.pl.get(p.id);if(o){const ch=JSON.stringify([o.look,o.fit,o.uni])!==JSON.stringify([p.look,p.fit,p.uni]);Object.assign(o,{n:p.n,r:p.r,chk:p.chk,look:p.look,fit:p.fit,uni:p.uni,lay:p.lay||'',lv:p.lv,pv:p.pv,w:p.w||0});if(ch&&o.H)this.undress(o);if(o.tag)o.tag.k='';return o}const q={id:p.id,n:p.n,r:p.r,chk:p.chk,look:p.look,fit:p.fit,uni:p.uni,lay:p.lay||'',lv:p.lv,pv:p.pv,w:p.w||0,b:[],x:0,y:0,z:0,ry:0,v:0,st:0,on:false,H:null,tag:null,say:null};this.pl.set(p.id,q);if(p.s)this.snap(q,[p.id,p.s[0],...p.s.slice(2)],Date.now()+this.skew);return q}
   snap(q,a,n){const s={t:n,st:a[1],x:a[2],y:a[3],z:a[4],ry:a[5],v:a[6],car:a[7],k:a[8],f:a[9]};if(!q.on){q.on=true;q.x=s.x;q.y=s.y;q.z=s.z;q.ry=s.ry}const l=q.b[q.b.length-1];if(l&&s.t-l.t>600)q.b.push({...l,t:s.t-110});q.b.push(s);if(q.b.length>24)q.b.shift()}
   undress(q){if(q.H){q.H.dispose();q.H=null}}
   drop(q){this.undress(q);q.tag?.e.remove();q.tag=null}
   carIn(c){const G=this.G,e=G.autos.get(c.id);if(e){e.car=c.car;if(e.view)e.view.set(c.car);return}if(!CARS[c.car?.model])return;const[x,y,z,ry]=c.s;G.spawnCar(c.car,x,y,z,ry,{id:c.id,net:1,owner:c.o,kind:'net'})}
   /* ---------- кадр ---------- */
   update(dt){const G=this.G;if(!this.room)return;const P=G.P,play=G.mode==='play'&&P;if(play&&this.inn&&(this.pt-=dt)<=0){this.pt=.1;this.pos()}
-    const now=Date.now()+this.skew,lag=170,cx=G.cam.position,L=P?.layer||'';this.kt-=dt;const think=this.kt<=0;if(think)this.kt=.4;const L2=[];
+    const now=Date.now()+this.skew,lag=this.lag=(this.lag??260)+(cl((this.dl?.length?Math.max(...this.dl):60)+125,170,650)-(this.lag??260))*Math.min(1,dt*(this.dl?.length&&Math.max(...this.dl)+125>(this.lag??260)?4:.35)),cx=G.cam.position,L=P?.layer||'';this.kt-=dt;const think=this.kt<=0;if(think)this.kt=.4;const L2=[];
     for(const q of this.pl.values()){if(!q.on)continue;const T=now-lag,b=q.b;while(b.length>2&&b[1].t<=T)b.shift();const a=b[0],c=b[1];if(a){let s=a;if(c&&c.t>a.t){const k=cl((T-a.t)/(c.t-a.t),0,1);if(Math.hypot(c.x-a.x,c.z-a.z)>45)s=k<.98?a:c;else s={...(k<.5?a:c),x:a.x+(c.x-a.x)*k,y:a.y+(c.y-a.y)*k,z:a.z+(c.z-a.z)*k,ry:a.ry+wrap(c.ry-a.ry)*k,v:a.v+(c.v-a.v)*k,k:a.k+(c.k-a.k)*k};if(k>=1&&Math.abs(c.v)>.3&&c.st<2){const e=cl((T-c.t)/1000,0,.35)*c.v;s.x+=Math.sin(c.ry)*e;s.z+=Math.cos(c.ry)*e}}Object.assign(q,{x:s.x,y:s.y,z:s.z,ry:s.ry,v:s.v,st:s.st,car:s.car,k:s.k,f:s.f})}
-      const e=q.car?G.autos.get(q.st===1?q.id+':'+q.car:q.car===undefined?'':q.car)||(q.st===2?G.autos.get(String(q.car).replace(this.pid+':','')):null):null;q.e=e;if(q.st===1&&e&&e.net){e.x=q.x;e.y=q.y;e.z=q.z;e.ry=q.ry;e.vv=q.v;e.vx=Math.sin(q.ry)*q.v;e.vz=Math.cos(q.ry)*q.v;e.steer=q.k;const f=q.f;e.on=!!(f&64);e.head=f&1?(f&2?2:1):0;e.brk=f&4?1:0;e.left=!!(f&8);e.right=!!(f&16);e.rev=!!(f&32);e.siren=!!(f&128);e.dr=q}
+      const e=q.car?G.autos.get(q.st===1?q.id+':'+q.car:q.car===undefined?'':q.car)||(q.st===2?G.autos.get(String(q.car).replace(this.pid+':','')):null):null;q.e=e;if(q.st===1&&e&&e.net){e.x=q.x;e.y=q.y;e.z=q.z;e.ry=q.ry;e.vv=q.v;e.vx=Math.sin(q.ry)*q.v;e.vz=Math.cos(q.ry)*q.v;e.steer=q.k;const f=q.f;e.on=!!(f&64);e.head=f&1?(f&2?2:1):0;e.brk=f&4?1:0;e.left=!!(f&8);e.right=!!(f&16);e.rev=!!(f&32);e.siren=!!(f&128);e.nos=!!(f&256);e.dr=q}
       if(q.st===2&&e){const v=e.V||e;q.x=v.x;q.y=v.y;q.z=v.z;q.ry=v.ry}q.d=Math.hypot(q.x-cx.x,q.y-cx.y,q.z-cx.z);if(q.lay===L)L2.push(q)}
     for(const e of G.autos.values())if(e.net&&e.dr&&(e.dr.st!==1||e.dr.e!==e||!this.pl.has(e.dr.id))){e.dr=null;e.vv=e.vx=e.vz=0;e.brk=0;e.on=false;e.head=0;e.siren=false;e.left=e.right=false}
     L2.sort((a,b)=>a.d-b.d);if(think){const max=[7,14,22][G.Q];let n=0;for(const q of this.pl.values())q.want=false;for(const q of L2){if(q.d>88||n>=max)break;q.want=true;n++}for(const q of this.pl.values())if(!q.want&&q.H&&(q.d>96||q.lay!==L||n>=max))this.undress(q);for(const q of L2)if(q.want&&!q.H){const f={...DEFFIT,...(q.fit||{})};q.H=G.mkHuman(q.look||DEFLOOK,q.uni?uniform(q.uni,f):f,G.Q<1);q.H.root.visible=false;G.scene.add(q.H.root);break}}
@@ -93,13 +93,14 @@ export class Net{
   msg(m){if(m.$!=null){const w=this.wait.get(m.$);if(w){this.wait.delete(m.$);if(w.m?.t==='act'&&m.err==='login'&&this.auth){this.wait.set(w.m.$,w);return}delete m.$;w.res(m)}return}const f=Object.hasOwn(ON,m.t)?ON[m.t]:null;if(f)try{f(this,m,this.G)}catch(e){console.error(e);this.err('msg '+m.t+' '+e.message)}}
 }
 const ON={
-  s(N,m){for(const a of m.l){const q=N.pl.get(a[0]);if(q)N.snap(q,a,m.n)}},
+  s(N,m){/* сколько данные были в пути: по этому подбирается плавность */const d=Date.now()+N.skew-m.n;(N.dl||(N.dl=[])).push(d);if(N.dl.length>50)N.dl.shift();for(const a of m.l){const q=N.pl.get(a[0]);if(q)N.snap(q,a,m.n)}},
   j(N,m,G){N.add(m.p);if(N.isFr(m.p.n))G.toast([`${m.p.n} вошёл в игру`,`${m.p.n} o‘yinga kirdi`,`${m.p.n} joined`])},
+  tr(N,m,G){G.share?.get(m)},trp(N,m,G){G.share?.hit(m)},
   l(N,m){const q=N.pl.get(m.id);if(q){N.drop(q);N.pl.delete(m.id)}},
   u(N,m){if(m.p.id!==N.pid)N.add(m.p)},
   car(N,m){if(m.c.o!==N.pid)N.carIn(m.c)},carx(N,m,G){if(G.autos.get(m.id)?.net)G.dropCar(m.id)},
   gate(N,m,G){for(const g of G.W.gates)if(Math.hypot(g.mx-m.x,g.mz-m.z)<1.5)g.open(7)},
-  horn(N,m,G){const q=N.pl.get(m.id);if(!q||!q.e||q.d>70)return;if(m.on){N.hq=m.id;N.hT=Date.now()+4000;AU.horn(1,CARS[q.e.car.model].len>7,cl(1-q.d/70,.05,1))}else if(N.hq===m.id){N.hq=null;if(!G.hornOn)AU.horn(0)}},
+  horn(N,m,G){const q=N.pl.get(m.id);if(!q||!q.e||q.d>70)return;if(m.on){N.hq=m.id;N.hT=Date.now()+4000;AU.horn(1,CARS[q.e.car.model].len>7,cl(1-q.d/70,.05,1),q.e.car.tune?.horn)}else if(N.hq===m.id){N.hq=null;if(!G.hornOn)AU.horn(0)}},
   emo(N,m){const q=N.pl.get(m.id);if(q?.H&&Object.hasOwn(ACTS,m.a)){q.H.anim.act=m.a;q.H.anim.actT=0}},
   say(N,m,G){const q=N.pl.get(m.id);if(q)q.say={t:Date.now(),s:m.s};G.ui.chatAdd(m.n,m.s,m.r,m.c);if(m.id!==N.pid&&G.cfg.notif)AU.sfx('tick')},
   p(N,m,G){N.patch(m.p);if(m.p.cars){for(const c of m.p.cars)if(G.autos.has('me:'+c.id))G.refreshCar(c.id);for(const[id,e]of[...G.autos])if(e.mine&&e.kind==='own'&&!m.p.cars.some(c=>'me:'+c.id===id))G.dropCar(id)}G.phone?.redraw?.()},

@@ -6,10 +6,10 @@ const HOMEY=[0,1,3,4,7,10,13];
 const wrap=a=>{while(a>Math.PI)a-=6.2832;while(a<-Math.PI)a+=6.2832;return a},R=Math.random;
 export class Crowd{
   constructor(G){this.G=G;this.m=new Mass(G);this.w=[];this.s=[];this.g=[];this.k=0;this.R=[62,78,98][G.Q];this.Rs=[60,85,120][G.Q]}
-  get max(){const G=this.G,c=G.cfg.ppl;return Math.round([46,92,150][G.Q]*[.4,1,1.7][c>=0?c:1]*(G.den??1))}
+  get max(){const G=this.G,c=G.cfg.ppl;if(G.race)return 0;return Math.round([46,92,150][G.Q]*[.4,1,1.7][c>=0?c:1]*(G.den??1))}
   /* подробный человек со скелетом: пассажиры, пациенты, участники заданий */
   mk(seed,uni,low){const G=this.G,[l,f]=randomPerson(seed),h=makeHuman(l,uni?uniform(uni,f):f,{low:low||G.Q<2,lod:G.Q<1?0:undefined});h.root.traverse(o=>{if(o.isMesh)o.castShadow=G.Q>0});G.scene.add(h.root);return h}
-  person(seed,uni,o){const p=this.m.who(seed,uni,o);p.ph=R();return p}
+  person(seed,uni,o){const p=this.m.who(seed,uni,o);p.ph=R();p.sd=seed;return p}
   loop(b,u){u=((u%4)+4)%4;const x0=b.x0+2,x1=b.x1-2,z0=b.z0+2,z1=b.z1-2,k=u|0,f=u-k;return k===0?{x:x0+(x1-x0)*f,z:z0,dx:1,dz:0}:k===1?{x:x1,z:z0+(z1-z0)*f,dx:0,dz:1}:k===2?{x:x1-(x1-x0)*f,z:z1,dx:-1,dz:0}:{x:x0,z:z1-(z1-z0)*f,dx:0,dz:-1}}
   spawn(px,pz){const G=this.G,i=Math.floor((px+H)/P)+(R()*3|0)-1,j=Math.floor((pz+H)/P)+(R()*3|0)-1;if(i<0||j<0||i>=N||j>=N)return;const b=block(i,j),u=R()*4,p=this.loop(b,u),d=Math.hypot(p.x-px,p.z-pz);if(d>this.R||this.full&&(d<24||d<46&&G.inView?.(p.x,1,p.z)))return;
     const mk=(o)=>{const w=Object.assign(this.person(R()*1e6|0),{bl:b,u,dir:R()<.5?1:-1,v:1.1+R()*.5,x:p.x,z:p.z,y:.15,ry:R()*6,st:'walk',t:0,off:0},o);w.off=w.off||w.dir*(.35+R()*.5);w.x+=p.dz*w.off;w.z-=p.dx*w.off;this.w.push(w);return w},r=R();
@@ -18,8 +18,8 @@ export class Crowd{
     else if(r<.41)mk({v:3.1+R()*.5,jog:1});else if(r<.5)mk({v:1.05+R()*.2,tel:1});else mk()}
   /* толпа держится вокруг игрока */
   update(dt,t){const G=this.G,f=G.focus,px=f.x,pz=f.z,lay=G.P?.layer&&G.build?.LW,W=lay||G.W;this.k++;const out=Math.abs(px)>H+20||Math.abs(pz)>H+20||lay,want=G.calm||f.y<-2||out?0:Math.round(this.max*(G.sky.night>.8?.55:1)*(G.sky.cur.rain>.5?.6:1));
-    if(this.w.length<want){const n=this.full?1:24;for(let i=0;i<n&&this.w.length<want;i++)this.spawn(px,pz);if(this.w.length>want*.8)this.full=1}if(f.jump)this.full=0;
-    const cars=G.obst||[];for(let i=this.w.length-1;i>=0;i--){const w=this.w[i],d=Math.hypot(w.x-px,w.z-pz);if(d>this.R+18||this.w.length>want+4&&d>30||want===0){this.w[i]=this.w[this.w.length-1];this.w.pop();continue}this.walk(w,dt,t,cars,G.W)}
+    if(G.share?.f)G.share.people(dt);else{if(this.w.length<want){const n=this.full?1:24;for(let i=0;i<n&&this.w.length<want;i++)this.spawn(px,pz);if(this.w.length>want*.8)this.full=1}if(f.jump)this.full=0;
+    const cars=G.obst||[];for(let i=this.w.length-1;i>=0;i--){const w=this.w[i],d=Math.hypot(w.x-px,w.z-pz);if(w.gh||d>this.R+18||this.w.length>want+4&&d>30||want===0){this.w[i]=this.w[this.w.length-1];this.w.pop();continue}this.walk(w,dt,t,cars,G.W)}}
     if(this.k%14===0||lay!==this.lay){this.lay=lay;const y=f.y,up=y<-2,ok=n=>Math.abs(n.x-px)<this.Rs&&Math.abs(n.z-pz)<this.Rs&&(up||n.y<-2?Math.abs(n.y-y)<3.4:Math.abs(n.y-y)<26),L=[];for(const n of W.npcs)if(ok(n)){if(!n.p)this.seat(n);L.push(n.p)}this.s=L;const V=[];for(const q of W.ways||[]){if(Math.abs(q.x-px)>this.Rs+q.r||Math.abs(q.z-pz)>this.Rs+q.r||(up||q.y<-2)&&Math.abs(q.y-y)>3.4)continue;if(!q.ppl)this.fill(q);V.push(...q.ppl)}this.g=V}
     for(const p of this.s)this.stand(p,dt);for(const p of this.g)this.stroll(p,dt)}
   fade(p,dt){if(p.k>0)p.k=Math.max(0,p.k-dt*4.5);if(p.act){p.act.t-=dt;this.m.set(p,p.act.n);if(p.act.t<=0)p.act=null;return true}}
@@ -32,7 +32,7 @@ export class Crowd{
     else if(w.st==='cross'){const dx=w.to.x-w.x,dz=w.to.z-w.z,D=Math.hypot(dx,dz);sp=Math.max(w.v,1.35);if(D<.3){w.st='walk';w.bl=w.nbl;w.u=w.nu}else{w.x+=dx/D*sp*dt;w.z+=dz/D*sp*dt;w.rt=Math.atan2(dx,dz)}}
     else if(w.st==='wait'){if(w.t<=0){const ax=Math.abs(w.to.x-w.x)>3?'x':'z',n=w.n;w.rt=Math.atan2(w.to.x-w.x,w.to.z-w.z);if(!n||!n.tl||W.light(n,ax,t)===2&&((t+n.off)%13)<7)w.st='cross'}}
     else{const p=this.loop(w.bl,w.u),L=106,q=G.P&&!G.V?Math.hypot(G.P.x-w.x,G.P.z-w.z):9,ahead=q<1.1&&((G.P.x-w.x)*p.dx*w.dir+(G.P.z-w.z)*p.dz*w.dir)>0;sp=ahead?0:w.v;const u0=w.u;w.u+=w.dir*sp*dt/L;const k0=Math.floor(u0+(w.dir<0?1e-6:0)),k1=Math.floor(w.u),tx=p.x+p.dz*w.off,tz=p.z-p.dx*w.off,k=Math.min(1,dt*3);w.x+=(tx-w.x)*k+p.dx*w.dir*sp*dt*(1-k);w.z+=(tz-w.z)*k+p.dz*w.dir*sp*dt*(1-k);if(sp)w.rt=Math.atan2(p.dx*w.dir,p.dz*w.dir);if(k0!==k1&&R()<.4)this.cross(w,p)}
-    if((this.k+w.s*997|0)%4===0)w.gy=W.ground(w.x,w.z,w.y+.5);if(w.gy!==undefined)w.y+=(w.gy-w.y)*Math.min(1,dt*10);w.ry+=wrap((w.rt??w.ry)-w.ry)*Math.min(1,dt*7);if(!this.fade(w,dt))this.m.set(w,sp>2.4?'run':sp>.1?(w.tel?'pwalk':'walk'):w.st==='chat'?w.say:w.tel?'phone':w.st==='talk'?'talk':'idle',sp)}
+    if((this.k+w.s*997|0)%4===0)w.gy=W.ground(w.x,w.z,w.y+.5);if(w.gy!==undefined)w.y+=(w.gy-w.y)*Math.min(1,dt*10);w.ry+=wrap((w.rt??w.ry)-w.ry)*Math.min(1,dt*7);w.nm=sp>2.4?'run':sp>.1?(w.tel?'pwalk':'walk'):w.st==='chat'?w.say:w.tel?'phone':w.st==='talk'?'talk':'idle';w.sp=sp;if(!this.fade(w,dt))this.m.set(w,w.nm,sp)}
   cross(w,p){const b=w.bl,cx=w.x<b.cx?-1:1,cz=w.z<b.cz?-1:1,alongX=R()<.5,ni=b.i+(alongX?cx:0),nj=b.j+(alongX?0:cz);if(ni<0||nj<0||ni>=N||nj>=N)return;const nb=block(ni,nj),to=alongX?{x:cx>0?nb.x0+2:nb.x1-2,z:cz>0?nb.z1-2.2:nb.z0+2.2}:{x:cx>0?nb.x1-2.2:nb.x0+2.2,z:cz>0?nb.z0+2:nb.z1-2},x=line(b.i+(cx>0?1:0)),z=line(b.j+(cz>0?1:0));w.n=nodes.find(n=>n.x===x&&n.z===z);w.to=to;w.nbl=nb;const U=[0,1,2,3].map(k=>[k,this.loop(nb,k+.02)]).concat([0,1,2,3].map(k=>[k+.98,this.loop(nb,k+.98)])).sort((a,c)=>Math.hypot(a[1].x-to.x,a[1].z-to.z)-Math.hypot(c[1].x-to.x,c[1].z-to.z));w.nu=U[0][0];w.st='wait';w.t=.2}
   /* люди на своих местах: продавцы, врачи, гости кафе */
   seat(n){const s=hash(n.x*10|0,n.z*10|0)%99991,p=this.person(s,n.uni,n.home?{ar:HOMEY[s%HOMEY.length]}:undefined);n.p=p;p.n=n;p.x=n.x;p.y=n.y;p.z=n.z;p.ry=n.ry;p.ph=(s%97)/97;p.def=n.an||(n.sit?(n.uni||n.young?'sittype':['siteat','sittalk','sit','siteat'][s%4]):n.uni?['idle','work','idle'][s%3]:['idle','phone','talk','idle'][s%4]);p.nb=!!(n.sit||n.nosh)}

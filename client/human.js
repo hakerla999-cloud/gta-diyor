@@ -1,5 +1,6 @@
 // People: realistic bodies, clothes, hair and hand-written motion on a 28-bone skeleton.
 import * as THREE from 'three';
+import{Batch}from'./geo.js';
 let D=null,B=null;
 export const humanReady=()=>!!D;
 /* some hosts do not serve .bin files: there the shapes travel inside the json */
@@ -91,13 +92,13 @@ export function bodyGeo(look={},fit={},lods=[null]){
   const E=D.eyes[V],ax=E[0][2]-.1,topc=lin(F.topCol),botc=lin(F.botCol),shc=lin(F.shoes),soc=lin(F.sole||'#fff'),hc=lin(HAIRCOL[L.hairCol]);
   const armB=new Set(['upperarm_l','upperarm_r','lowerarm_l','lowerarm_r','hand_l','hand_r'].map(n=>D.ix[n])),sl=lin(F.sleeve||F.topCol),yW=bm.spine_01.y-.16,yN=bm.neck_01.y+.02;
   const R=lods.map(()=>({pos:[],nor:[],uv:[],col:[],si:[],sw:[],mk:[],idx:[]}));
-  for(const n of names){const m=D.map[n];if(!m)continue;
+  for(const n of names){const m=D.map[n];if(!m)continue;const HL=/^h_/.test(n);
     const P=new Int16Array(B,m.p[V],m.v*3),T0=new Uint16Array(B,m.i,m.t*3),O=new Uint8Array(B,m.o,m.v),BI=new Uint8Array(B,m.b,m.v*4),BW=new Uint8Array(B,m.w,m.v*4),N=new Float32Array(m.v*3);
     for(let t=0;t<T0.length;t+=3){const a=T0[t]*3,b=T0[t+1]*3,c=T0[t+2]*3,ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;for(const k of[a,b,c]){N[k]+=x;N[k+1]+=y;N[k+2]+=z}}
     for(let i=0;i<N.length;i+=3){const l=Math.hypot(N[i],N[i+1],N[i+2])||1;N[i]/=l;N[i+1]/=l;N[i+2]/=l}
     lods.forEach((lod,li)=>{const{pos,nor,uv,col,si,sw,mk,idx}=R[li],T=lod==null||!m.l?T0:new Uint16Array(B,m.l[lod*2],m.l[lod*2+1]*3),seen=new Map();
     const vert=(i,k)=>{const key=i*8+k;let r=seen.get(key);if(r!==undefined)return r;r=pos.length/3;seen.set(key,r);
-      const x=P[i*3]/1000,y=P[i*3+1]/1000,z=P[i*3+2]/1000,a0=Math.pow(O[i]/255,.9)*.86+.14,ao=lod==null||k<2||k>4?a0:.88+.12*a0;pos.push(x,y,z);nor.push(N[i*3],N[i*3+1],N[i*3+2]);
+      const x=P[i*3]/1000;let y=P[i*3+1]/1000,z=P[i*3+2]/1000;/* линия роста волос ниже: лоб обычной высоты */if(HL){const f=Math.max(0,Math.min(1,(z-ax-.012)/.06));y-=.021*f*f*(3-2*f);z+=.002*f}const a0=Math.pow(O[i]/255,.9)*.86+.14,ao=lod==null||k<2||k>4?a0:.88+.12*a0;pos.push(x,y,z);nor.push(N[i*3],N[i*3+1],N[i*3+2]);
       let u=.31,v=.12,c=[1,1,1],q=0;
       if(k===0){const th=Math.max(-2.05,Math.min(2.05,Math.atan2(x,z-ax)));u=(.5+th/4.2)*.5;v=1-(256-Math.max(2,Math.min(254,(y-(E[0][1]-.24))/.36*256)))/512}
       else if(k===1){u=.02+(x+.5)*.2;v=.27+Math.min(y/2,1)*.2}
@@ -134,7 +135,7 @@ const near=(mat,L,F)=>{const U={uEy:{value:new THREE.Vector2()},uHd:{value:9},uB
   /* свет чуть проходит сквозь кожу: тени тёплые */totalEmissiveRadiance+=diffuseColor.rgb*vec3(.055,.014,.008)*min(1.,kF+kS);`)}};
 export function makeHuman(look={},fit={},opt={}){
   const{L,F,V,bp,bm,R:[{pos,nor,uv,col,si,sw,idx}]}=bodyGeo(look,fit,[opt.lod??null]),E=D.eyes[V];
-  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));G.setAttribute('color',new THREE.Float32BufferAttribute(col,3));G.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));G.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));G.setIndex(idx);
+  for(let i=0;i<nor.length;i+=3)if(!(nor[i]*nor[i]+nor[i+1]*nor[i+1]+nor[i+2]*nor[i+2]>.5)){nor[i]=0;nor[i+1]=1;nor[i+2]=0}Batch.check({p:pos,n:nor,i:idx});const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));G.setAttribute('color',new THREE.Float32BufferAttribute(col,3));G.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));G.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));G.setIndex(idx);
   G.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,.95,0),1.5);
   const mat=new THREE.MeshStandardMaterial({map:atlas(L,F,opt.low?256:opt.hi||512),vertexColors:true,roughness:.72,metalness:0}),hu=opt.low?null:near(mat,L,F),mesh=new THREE.SkinnedMesh(G,mat),bones=D.bones.map((q,i)=>{const b=new THREE.Bone();b.name=q.n;b.position.copy(bp[i]);if(q.p>=0)b.position.sub(bp[q.p]);return b});
   D.bones.forEach((q,i)=>{if(q.p>=0)bones[q.p].add(bones[i])});mesh.add(bones[0]);mesh.updateMatrixWorld(true);mesh.bind(new THREE.Skeleton(bones));mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=true;

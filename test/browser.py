@@ -99,6 +99,25 @@ async def online(b,u):
         z0=await a.evaluate('(G.ui.closeAll(),T.pos()[2])');await a.evaluate('T.go(7,.8)');await c.evaluate('N.w(900)');r=[await a.evaluate('T.pos()'),await c.evaluate('T.pos()')];T('пассажир едет вместе с водителем',abs(r[0][2]-z0)>30 and abs(r[0][0]-r[1][0])+abs(r[0][2]-r[1][2])<4,r)
         r=await a.evaluate("(async()=>{await T.go(5,0,0,1);G.exitCar(1);const r=await G.net.call('quest',{a:'new',n:'Гонка к банку',x:0,z:0,s:500});return r.l?.length??r.err})()");T('игрок создал задание с наградой',r==1,r)
         r=await c.evaluate("(async()=>{if(G.pass)await T.key('KeyF');await N.w(300);const l=(await G.net.call('quest',{a:'list'})).l,m=G.p.cash+G.p.bank;const j=await G.net.call('quest',{a:'join',k:l[0].k});G.tp(2,2);await N.w(400);G.net.pos?.(1);await N.w(300);const d=await G.net.call('quest',{a:'done',k:l[0].k});await N.w(300);return[j.err||1,d.err||1,G.p.cash+G.p.bank-m]})()");T('другой игрок выполнил задание и получил награду',r==[1,1,500],r)
+        await ow.evaluate('(G.ui.closeAll(),G.V&&G.exitCar(1),G.tp(420,-420),G.net.pos(1),1)')
+        await a.evaluate("(async()=>{if(G.V)G.exitCar(1);G.ui.closeAll();G.tp(-230,70);T.live?.();await N.w(200)})()");await c.evaluate("(async()=>{if(G.V||G.pass)G.exitCar(1);G.ui.closeAll();G.tp(-222,70);T.live?.();await N.w(200)})()")
+        L=[await g.evaluate("N.until(()=>G.share.host&&G.share.fo?.size||G.share.f&&G.share.cars.size>2,25000).then(()=>[G.share.host,!!G.share.f,G.share.w])") for g in(a,c)];T('улицу считает один, второй получает её',(L[0][0]!=L[1][0]) and (L[0][1]!=L[1][1]),L)
+        ho,fo=(a,c) if L[0][0] else (c,a)
+        for g in(a,c): await g.evaluate("(()=>{G.share.power=()=>1;G.lost=1;let l=performance.now();window.RT=setInterval(()=>{const n=performance.now();let d=Math.min(.4,(n-l)/1000);l=n;G.norender=1;while(d>0){G.step(Math.min(.05,d));d-=.05}G.norender=0},60)})()")
+        await asyncio.sleep(10);await fo.evaluate('N.until(()=>G.now-G.share.t0>10.5&&!G.traffic.a.some(q=>!q.gh&&!q.pl&&!q.hold),90000)')
+        TR="(()=>({t:G.serverNow(),c:G.traffic.a.filter(q=>!q.pl).map(q=>[q.gh?+q.gh:q.id,q.x,q.z,q.model,q.v,!!q.gh]),m:G.crowd.w.map(w=>[w.gh||w.sid||0,w.x,w.z,w.sd,!!w.gh]),l:G.share.lag}))()"
+        bad=[];nn=mm=0;mx=0
+        for i in range(4):
+            h,q=await asyncio.gather(ho.evaluate(TR),fo.evaluate(TR));H={x[0]:x for x in h['c']};nn=len(q['c']);own=[x for x in q['c'] if not x[5]];M={x[0]:x for x in h['m']}
+            for x in q['c']:
+                y=H.get(x[0])
+                if not x[5]: continue
+                if y:
+                    d=((x[1]-y[1])**2+(x[2]-y[2])**2)**.5;mx=max(mx,d-max(x[4],y[4])*1.6)
+                    if x[3]!=y[3]: bad.append(('модель',x,y))
+            mm=len(q['m']);bad+=[('человек',x) for x in q['m'] if x[4] and x[0] in M and x[3]!=M[x[0]][3]]
+            await asyncio.sleep(1)
+        T(f'у двоих одни и те же машины ({nn}) и люди ({mm}), расхождение {mx:.1f} м',nn>=2 and mm>=3 and not own and not bad and mx<6,[len(own),bad[:3],mx,q['l']])
         S.terminate();S.wait();await asyncio.sleep(2);T('сервер выключен: игра честно это показывает',await a.evaluate("!G.net.ok&&!!N.q('#netb')"));S=subprocess.Popen(['node','server/server.js'],cwd=R,env={**os.environ,'PORT':P,'DATA_DIR':D,'TEST':'1','SECRET':'t','OWNER_KEY':'owner-key-123'},stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         T('сервер включён: игрок вернулся сам, машина на месте',await a.evaluate("N.until(()=>G.net.ok&&G.net.inn&&G.p.cars.length===2,30000)"))
         for n,g in(('a',a),('b',c),('o',ow)): T('ошибок в браузере нет: '+n,not g.errs,g.errs[:3]);await g.context.close()
@@ -166,11 +185,18 @@ async def look(b,u):
 async def live(b,u):
     for k,n in(('car','посадка, руль, ремень, капот, багажник'),('0','житель на Сахро бульваре едет на работу'),('res2','жители города едут на работу')):
         g=await game(b,u,w=960,h=540);await g.evaluate(src('t_live.js'));r=await g.evaluate('k=>liveTest(k)',k);T(n+' '+str(r['i'] or ''),not r['bad'],r['bad']);await fin(g)
+async def crash(b,u):
+    g=await game(b,u,w=960,h=540);await g.evaluate(src('t_crash.js'));r=await g.evaluate('crashSuite()');T('повреждения машины и ремонт '+str(r['i']),not r['bad'],r['bad']);await fin(g)
+    g=await game(b,u,w=960,h=540);await g.evaluate(src('t_crash.js'));r=await g.evaluate('sportSuite()');T('новые спорткары '+str(r['i']),not r['bad'],r['bad']);await fin(g)
+    g=await game(b,u,w=960,h=540);await g.evaluate(src('t_crash.js'));r=await g.evaluate('kitSuite()');T('тюнинг: сирена, нитро, гидравлика, винил '+str(r['i']),not r['bad'],r['bad']);await fin(g)
+    g=await game(b,u,w=960,h=540);await g.evaluate(src('t_crash.js'));r=await g.evaluate('impSuite()');T('штрафстоянка и посты у светофоров '+str(r['i']),not r['bad'],r['bad']);await fin(g)
+    g=await game(b,u,w=960,h=540);await g.evaluate(src('t_crash.js'));r=await g.evaluate('raceSuite()');T('ночная гонка от старта до приза '+str(r['i']),not r['bad'],r['bad']);await fin(g)
+    g=await game(b,u,w=960,h=540);await g.evaluate(src('t_audit.js'));r=await g.evaluate('auditModels().then(L=>{const s=k=>L.reduce((a,q)=>a+(q[k]||0),0);return{n:L.length,tri:s("tri"),nan:s("nan"),flip:s("flip"),idx:s("idx"),uv:s("uv"),err:L.filter(q=>q.err).map(q=>q.n)}})');T('геометрия всех моделей '+str(r),not(r['nan'] or r['flip'] or r['idx'] or r['uv'] or r['err']),r);await fin(g)
 async def plant(b,u):
     for f,n,t in(('t_plant.js','plantTest()','завод одежды и ремонт телефонов'),('t_post.js','postTest()','пост ЮПХ, жезл, документы, подвеска, осмотр')):
         g=await game(b,u,w=960,h=540);await g.evaluate(src(f));r=await g.evaluate(n);T(t,not r['bad'],r['bad']);await fin(g)
     g=await game(b,u,q=2,start=0);T('эффекты света включаются без ошибок',await g.evaluate('(()=>{G.cfg.fx=1;G.fx.render();return G.fx.on&&!G.fx.bad})()'));await fin(g)
-SU={'live':('Живой водитель, капот, жители города',live),'look':('Реалистичный вид: Сахро бульвари, погода, эффекты, настройки',look),'nova':('Новый район, авиация, мото, питомцы, мойка',nova),'plant':('Завод, сервис телефонов, посты ЮПХ, эффекты',plant),'serg':('Сергели, метро, ГАИ, салон и заказы',serg),'gov':('Президент, кортеж и служба 112',gov),'pc':('Компьютер, часы, мини-игры, автосалоны',pc),'enter':('Вход в игру и слабый ноутбук',enter),'story':('Сюжет, драка, оружие, полиция, тюрьма',story),'city':('Живой город: дороги, автобус, метро, выставка',city),'jobs':('Профессии',jobs),'life':('Банк, права, кино, стройка, творческий режим',life),'walls':('Стены и шлагбаумы',walls),'parking':('Парковка и гонки',parking),'homes':('Дома',homes),'buttons':('Все экраны и кнопки',buttons),'online':('Онлайн с тремя игроками',online),'phone':('Экран телефона',phone)}
+SU={'crash':('Аварии, ремонт, спорткары, ночная гонка, проверка моделей',crash),'live':('Живой водитель, капот, жители города',live),'look':('Реалистичный вид: Сахро бульвари, погода, эффекты, настройки',look),'nova':('Новый район, авиация, мото, питомцы, мойка',nova),'plant':('Завод, сервис телефонов, посты ЮПХ, эффекты',plant),'serg':('Сергели, метро, ГАИ, салон и заказы',serg),'gov':('Президент, кортеж и служба 112',gov),'pc':('Компьютер, часы, мини-игры, автосалоны',pc),'enter':('Вход в игру и слабый ноутбук',enter),'story':('Сюжет, драка, оружие, полиция, тюрьма',story),'city':('Живой город: дороги, автобус, метро, выставка',city),'jobs':('Профессии',jobs),'life':('Банк, права, кино, стройка, творческий режим',life),'walls':('Стены и шлагбаумы',walls),'parking':('Парковка и гонки',parking),'homes':('Дома',homes),'buttons':('Все экраны и кнопки',buttons),'online':('Онлайн с тремя игроками',online),'phone':('Экран телефона',phone)}
 async def main(w):
     srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=R+'/public'));threading.Thread(target=srv.serve_forever,daemon=True).start();u=f'http://127.0.0.1:{srv.server_port}/index.html'
     async with async_playwright() as p:
