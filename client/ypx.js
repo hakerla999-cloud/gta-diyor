@@ -16,7 +16,7 @@ export class Ypx{
   t(...a){return this.G.t(a.length>1?a:a[0])}
   icons(){const f=this.G.focus;return CAMS.filter(c=>hy(c.x-f.x,c.z-f.z)<700).map(c=>({x:c.x,z:c.z,i:'📷',c:'#dbeafe'}))}
   /* служебные машины, задания и автопилот не штрафуются */
-  on(){if(this.G.race)return false;const G=this.G,V=G.V;return V&&!V.c.svc&&!G.autop&&!G.pilot.own&&!G.ent.show&&!G.jobs.run&&!G.gov.role&&!G.action.star&&!G.story?.hold}
+  on(){if(this.G.race||this.G.fun?.run)return false;const G=this.G,V=G.V;return V&&!V.c.svc&&!G.autop&&!G.pilot.own&&!G.ent.show&&!G.jobs.run&&!G.gov.role&&!G.action.star&&!G.story?.hold}
   async fine(k,extra){const G=this.G;if(this.cd>G.now)return;this.cd=G.now+6;const f=document.createElement('div');f.style.cssText='position:fixed;inset:0;background:#fff;opacity:.85;pointer-events:none;z-index:40;transition:opacity .5s';document.body.append(f);requestAnimationFrame(()=>f.style.opacity=0);setTimeout(()=>f.remove(),600);AU.sfx('snap');const r=await G.act('viol',{k},1);if(r.err)return;const V=VIOL[k];G.action.big(`${this.t(V[0])}${extra?' · '+extra:''}  −${r.sum} DIOR$`,'bad');G.toast([`Камера: ${V[0][0].toLowerCase()}. Штраф ${r.sum} DIOR$`,`Kamera: ${V[0][1].toLowerCase()}. Jarima ${r.sum} DIOR$`,`Camera: ${V[0][2].toLowerCase()}. Fine ${r.sum} DIOR$`],'err');this.vis++;/* рядом патруль или нарушаешь не в первый раз — остановят */if(G.traffic.a.some(a=>a.model==='patrol'&&hy(a.x-G.V.x,a.z-G.V.z)<130)||this.vis%3===0||R()<.22)setTimeout(()=>this.chase(k),2500)}
   /* ремень: сел — пристегнись */
   belt(){const V=this.G.V;if(!V)return;V.belt=V.belt?0:1;AU.sfx('belt');this.G.ck.dirty=1;this.G.toast(V.belt?['Ремень пристёгнут','Kamar taqildi','Seat belt on']:['Ремень отстёгнут','Kamar yechildi','Seat belt off'],V.belt?'ok':'')}

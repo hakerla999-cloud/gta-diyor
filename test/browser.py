@@ -197,6 +197,10 @@ async def year(b,u):
     for f,n in(('seaSuite()','сезоны и украшения меняются на ходу'),('copSuite()','полиция не исчезает и её много'),('wreckSuite()','каждая авария другая'),('funSuite()','приключения от предложения до награды')):
         if only and only not in f: continue
         g=await game(b,u,w=960,h=540);await g.evaluate(src('t_year.js'));r=await g.evaluate(f);T(n+' '+str(r['i']),not r['bad'],r['bad']);await fin(g)
+    if only and only!='phone': return
+    for W,H in((844,390),(740,360),(667,375)):
+        g=await game(b,u,w=W,h=H,mobile=True)
+        r=await g.evaluate("(async()=>{const F=G.fun,o=[];G.ypx.next=1e9;G.tp(60,92,0);await T.sim(1);const chk=n=>{F.hide();F.make('sprint');const r=document.querySelector('#fun').getBoundingClientRect();o.push(...[...document.querySelectorAll('#tc>*,#mm,#qb button,#mon,#spd,#belt,#fx .wst')].filter(e=>{const q=e.getBoundingClientRect();return q.width&&q.left<r.right&&q.right>r.left&&q.top<r.bottom&&q.bottom>r.top}).map(e=>n+' '+(e.id||e.className)));if(r.height>70||r.right>innerWidth)o.push(n+' размер '+r.height)};chk('пешком');const c=G.p.cars[0];G.callCar(c.id);G.enterCar([...G.autos.values()].find(e=>e.mine),1);await T.sim(.5);chk('в машине');await T.wait(1500);return o})()");T(f'карточка приключения не закрывает кнопки {W}×{H}',not r,r);await fin(g)
 async def plant(b,u):
     for f,n,t in(('t_plant.js','plantTest()','завод одежды и ремонт телефонов'),('t_post.js','postTest()','пост ЮПХ, жезл, документы, подвеска, осмотр')):
         g=await game(b,u,w=960,h=540);await g.evaluate(src(f));r=await g.evaluate(n);T(t,not r['bad'],r['bad']);await fin(g)
